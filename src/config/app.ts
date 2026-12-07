@@ -4,7 +4,7 @@ export const APP_TAGLINE =
   'Projeto de elementos de máquinas para estudantes de Engenharia Mecânica';
 export const APP_AUTHOR = 'Matheus Antonio da Silva Cantalupo';
 export const APP_LICENSE = 'GPL-3.0-or-later';
-export const APP_REPO_URL = 'https://github.com/USUARIO/fulcro';
+export const APP_REPO_URL = 'https://github.com/matheuscantalupo/Fulcro';
 export const APP_ACKNOWLEDGEMENTS = [
   'Budynas & Nisbett — Elementos de Máquinas de Shigley',
   'Projeto GNOME / libadwaita HIG',
