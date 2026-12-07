@@ -15,7 +15,7 @@ jobs:
 
     steps:
       - name: Baixar código
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Instalar dependências de sistema do Tauri v2
         run: |
