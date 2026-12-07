@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.USUARIO.Fulcro</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+  <name>Fulcro</name>
+  <summary>Projeto de elementos de máquinas para estudantes de Engenharia Mecânica</summary>
+  <description>
+    <p>
+      O Fulcro é um aplicativo didático e offline para estudantes de Engenharia Mecânica
+      projetarem elementos de máquinas em tempo real, com fórmulas passo a passo em KaTeX
+      e animações parametrizadas em escala.
+    </p>
+    <p>Módulos disponíveis na versão 0.1.0:</p>
+    <ul>
+      <li>Freio a Disco (espaço ilimitado e espaço limitado)</li>
+      <li>Freio a Tambor (sapata interna articulada dupla)</li>
+      <li>Molas Helicoidais de Compressão (projeto estático e flambagem)</li>
+      <li>Engrenagens Cilíndricas de Dentes Retos (perfil evolvente e flexão de Lewis)</li>
+      <li>Rodas Dentadas e Corrente de Rolos (ANSI)</li>
+    </ul>
+  </description>
+  <launchable type="desktop-id">fulcro.desktop</launchable>
+  <categories>
+    <category>Education</category>
+    <category>Engineering</category>
+  </categories>
+  <releases>
+    <release version="0.1.0" date="2026-12-07"/>
+  </releases>
+</component>

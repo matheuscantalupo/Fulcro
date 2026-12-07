@@ -1,0 +1,64 @@
+name: Release
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release-appimage:
+    runs-on: ubuntu-22.04
+
+    steps:
+      - name: Baixar código
+        uses: actions/checkout@v4
+
+      - name: Instalar dependências de sistema do Tauri v2
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            build-essential \
+            curl \
+            wget \
+            file \
+            libwebkit2gtk-4.1-dev \
+            libxdo-dev \
+            libssl-dev \
+            libayatana-appindicator3-dev \
+            librsvg2-dev \
+            librsvg2-bin \
+            patchelf
+
+      - name: Configurar Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Configurar Rust estável
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Instalar dependências npm
+        run: npm install
+
+      - name: Executar testes unitários
+        run: npm test
+
+      - name: Gerar ícones do aplicativo
+        run: npm run icons
+
+      - name: Compilar AppImage e criar rascunho de Release
+        uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          NO_STRIP: "true"
+        with:
+          args: --bundles appimage
+          tagName: v__VERSION__
+          releaseName: Fulcro v__VERSION__
+          releaseDraft: true
+          releaseBody: "Consulte o CHANGELOG.md para conferir os detalhes desta versão."

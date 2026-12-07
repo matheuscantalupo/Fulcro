@@ -1,0 +1,6 @@
+{
+  "name": "Fulcro",
+  "description": "Projeto de elementos de máquinas para estudantes de Engenharia Mecânica.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

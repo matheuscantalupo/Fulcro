@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Fulcro
+GenericName=Calculadora de Elementos de Máquinas
+Comment=Projeto de elementos de máquinas para estudantes de Engenharia Mecânica
+Exec=fulcro
+Icon=fulcro
+Terminal=false
+Categories=Education;Engineering;Science;
+Keywords=engenharia;mecanica;elementos;maquinas;freio;mola;engrenagem;corrente;
+StartupNotify=true

@@ -1,0 +1,88 @@
+@import "tailwindcss";
+@import "katex/dist/katex.min.css";
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --adw-window-bg: #fafafa;
+  --adw-card-bg: #ffffff;
+  --adw-header-bg: #ebebeb;
+  --adw-sidebar-bg: #f3f3f3;
+  --adw-view-bg: #ffffff;
+  --adw-text: #1e1e1e;
+  --adw-text-muted: #5e5c64;
+  --adw-border: rgba(0, 0, 0, 0.11);
+  --adw-border-subtle: rgba(0, 0, 0, 0.06);
+  --adw-accent: #3584e4;
+  --adw-accent-hover: #1c71d8;
+  --adw-accent-fg: #ffffff;
+  --adw-accent-soft: rgba(53, 132, 228, 0.12);
+  --adw-success: #26a269;
+  --adw-warning: #e5a50a;
+  --adw-error: #e01b24;
+  --adw-control-bg: rgba(0, 0, 0, 0.05);
+  --adw-control-hover: rgba(0, 0, 0, 0.09);
+  color-scheme: light;
+}
+
+.dark {
+  --adw-window-bg: #242424;
+  --adw-card-bg: #303030;
+  --adw-header-bg: #303030;
+  --adw-sidebar-bg: #2a2a2a;
+  --adw-view-bg: #1e1e1e;
+  --adw-text: #ffffff;
+  --adw-text-muted: #b0b0b6;
+  --adw-border: rgba(255, 255, 255, 0.13);
+  --adw-border-subtle: rgba(255, 255, 255, 0.07);
+  --adw-accent: #78aeed;
+  --adw-accent-hover: #62a0ea;
+  --adw-accent-fg: #142233;
+  --adw-accent-soft: rgba(120, 174, 237, 0.16);
+  --adw-success: #57e389;
+  --adw-warning: #f8e45c;
+  --adw-error: #ff7b63;
+  --adw-control-bg: rgba(255, 255, 255, 0.08);
+  --adw-control-hover: rgba(255, 255, 255, 0.14);
+  color-scheme: dark;
+}
+
+html, body {
+  font-family: 'Cantarell', 'Plus Jakarta Sans', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  background-color: var(--adw-window-bg);
+  color: var(--adw-text);
+  margin: 0;
+  padding: 0;
+  -webkit-font-smoothing: antialiased;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Custom subtle Adwaita scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(128, 128, 128, 0.35);
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(128, 128, 128, 0.55);
+}
+
+/* Print styles for Imprimir / salvar PDF */
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+}
+
