@@ -9,3 +9,5 @@ assets/icon.png
 .env
 .env*
 !.env.example
+bun.lock
+bun.lockb

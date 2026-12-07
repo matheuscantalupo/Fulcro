@@ -56,6 +56,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           NO_STRIP: "true"
         with:
+          tauriScript: npx tauri
           args: --bundles appimage
           tagName: v__VERSION__
           releaseName: Fulcro v__VERSION__
