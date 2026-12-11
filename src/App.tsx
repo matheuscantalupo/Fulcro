@@ -1,4 +1,6 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { isTauri } from '@tauri-apps/api/core';
+import { getCurrentWindow } from '@tauri-apps/api/window';
 import {
   ChevronLeft,
   ChevronRight,
@@ -6,16 +8,20 @@ import {
   Heart,
   Info,
   Keyboard,
+  Maximize2,
   Menu,
+  Minimize2,
+  Minus,
   Moon,
   Printer,
   RotateCcw,
   Sun,
+  X,
 } from 'lucide-react';
 import { APP_NAME } from './config/app';
 import {
   ACTIVE_MODULES,
-  COMING_SOON_MODULES,
+  MODULE_CATEGORIES,
   MODULE_REGISTRY,
 } from './modules/registry';
 import type {
@@ -30,6 +36,29 @@ import { SupportModal } from './components/SupportModal';
 import { ShortcutsDialog } from './components/ShortcutsDialog';
 
 type ThemeMode = 'light' | 'dark';
+type ResizeDirection =
+  | 'East'
+  | 'North'
+  | 'NorthEast'
+  | 'NorthWest'
+  | 'South'
+  | 'SouthEast'
+  | 'SouthWest'
+  | 'West';
+
+const RESIZE_EDGES: Array<{
+  dir: ResizeDirection;
+  className: string;
+}> = [
+  { dir: 'North', className: 'top-0 right-2 left-2 h-1 cursor-n-resize' },
+  { dir: 'South', className: 'right-2 bottom-0 left-2 h-1 cursor-s-resize' },
+  { dir: 'West', className: 'top-2 bottom-2 left-0 w-1 cursor-w-resize' },
+  { dir: 'East', className: 'top-2 right-0 bottom-2 w-1 cursor-e-resize' },
+  { dir: 'NorthWest', className: 'top-0 left-0 h-2.5 w-2.5 cursor-nw-resize' },
+  { dir: 'NorthEast', className: 'top-0 right-0 h-2.5 w-2.5 cursor-ne-resize' },
+  { dir: 'SouthWest', className: 'bottom-0 left-0 h-2.5 w-2.5 cursor-sw-resize' },
+  { dir: 'SouthEast', className: 'right-0 bottom-0 h-2.5 w-2.5 cursor-se-resize' },
+];
 
 function detectInitialTheme(): ThemeMode {
   try {
@@ -63,6 +92,15 @@ function loadModuleParams(mod: RegisteredModule): Record<string, any> {
 }
 
 export default function App() {
+  const inTauri = useMemo(() => {
+    try {
+      return isTauri();
+    } catch {
+      return false;
+    }
+  }, []);
+
+  const [isMaximized, setIsMaximized] = useState(false);
   const [theme, setTheme] = useState<ThemeMode>(detectInitialTheme);
   const [activeModuleId, setActiveModuleId] = useState<string>(() => {
     try {
@@ -126,6 +164,54 @@ export default function App() {
     }, 2400);
   }, []);
 
+  // Integração com a janela nativa do Tauri v2 (maximizar/minimizar/fechar e redimensionamento)
+  useEffect(() => {
+    if (!inTauri) return;
+    let active = true;
+    let unlisten: (() => void) | undefined;
+
+    const appWindow = getCurrentWindow();
+    const syncMax = async () => {
+      try {
+        const maximized = await appWindow.isMaximized();
+        if (active) setIsMaximized(maximized);
+      } catch {
+        // ignore
+      }
+    };
+    syncMax();
+    appWindow
+      .onResized(() => {
+        syncMax();
+      })
+      .then((fn) => {
+        if (active) unlisten = fn;
+        else fn();
+      })
+      .catch(() => {
+        // ignore
+      });
+
+    return () => {
+      active = false;
+      unlisten?.();
+    };
+  }, [inTauri]);
+
+  const handleHeaderMouseDown = useCallback(
+    (e: React.MouseEvent<HTMLElement>) => {
+      if (!inTauri || e.button !== 0) return;
+      const target = e.target as HTMLElement | null;
+      if (target?.closest('button, input, select, a, [role="menu"]')) return;
+      if (e.detail === 2) {
+        getCurrentWindow().toggleMaximize().catch(() => {});
+      } else {
+        getCurrentWindow().startDragging().catch(() => {});
+      }
+    },
+    [inTauri]
+  );
+
   // Sincroniza classe .dark no <html>
   useEffect(() => {
     const root = document.documentElement;
@@ -176,6 +262,15 @@ export default function App() {
     [activeModuleId]
   );
 
+  const groupedModules = useMemo(
+    () =>
+      MODULE_CATEGORIES.map((category) => ({
+        category,
+        modules: ACTIVE_MODULES.filter((m) => m.category === category),
+      })).filter((g) => g.modules.length > 0),
+    []
+  );
+
   const selectModule = useCallback((id: string) => {
     setActiveModuleId(id);
     setMobileShowDetail(true);
@@ -199,7 +294,6 @@ export default function App() {
   );
 
   const resetActiveModule = useCallback(() => {
-    if (activeModule.comingSoon) return;
     const defaults = { ...activeModule.defaultParams };
     updateModuleParams(activeModule, defaults);
     showToast('Valores de exemplo restaurados.');
@@ -235,7 +329,7 @@ export default function App() {
 
       if (inInput) return;
 
-      if (e.key >= '1' && e.key <= '5') {
+      if (e.key >= '1' && e.key <= '9') {
         const idx = Number(e.key) - 1;
         const targetMod = ACTIVE_MODULES[idx];
         if (targetMod) selectModule(targetMod.id);
@@ -253,7 +347,23 @@ export default function App() {
     paramsByModule[activeModule.id] ?? activeModule.defaultParams;
 
   return (
-    <div className="flex h-screen flex-col overflow-hidden bg-[var(--adw-window-bg)] text-[var(--adw-text)]">
+    <div className="relative flex h-screen flex-col overflow-hidden bg-[var(--adw-window-bg)] text-[var(--adw-text)]">
+      {/* Alças invisíveis de redimensionamento da janela sem moldura no Tauri (Linux AppImage) */}
+      {inTauri &&
+        !isMaximized &&
+        RESIZE_EDGES.map((edge) => (
+          <div
+            key={edge.dir}
+            aria-hidden="true"
+            onMouseDown={(e) => {
+              if (e.button === 0) {
+                getCurrentWindow().startResizeDragging(edge.dir).catch(() => {});
+              }
+            }}
+            className={`fixed z-50 select-none ${edge.className}`}
+          />
+        ))}
+
       {/* AdwNavigationSplitView */}
       <div className="flex min-h-0 flex-1">
         {/* Sidebar esquerda */}
@@ -263,8 +373,12 @@ export default function App() {
             mobileShowDetail ? 'hidden lg:flex' : 'flex'
           }`}
         >
-          {/* Header da sidebar */}
-          <div className="flex h-12 shrink-0 items-center justify-between border-b border-[var(--adw-border)] bg-[var(--adw-header-bg)] px-4">
+          {/* Header da sidebar (arrastável no Tauri) */}
+          <div
+            data-tauri-drag-region={inTauri ? true : undefined}
+            onMouseDown={handleHeaderMouseDown}
+            className="flex h-12 shrink-0 select-none items-center justify-between border-b border-[var(--adw-border)] bg-[var(--adw-header-bg)] px-4"
+          >
             <div className="flex items-center gap-2.5">
               <FulcroIcon className="h-6 w-6" />
               <span className="text-sm font-bold tracking-tight">
@@ -272,86 +386,51 @@ export default function App() {
               </span>
             </div>
             <span className="text-xs text-[var(--adw-text-muted)]">
-              Elementos
+              {ACTIVE_MODULES.length} módulos
             </span>
           </div>
 
-          {/* Lista de módulos */}
+          {/* Lista de módulos agrupada por categoria */}
           <nav className="flex-1 space-y-4 overflow-y-auto p-2.5">
-            <div>
-              <p className="px-2.5 pb-1.5 text-xs font-semibold text-[var(--adw-text-muted)]">
-                Módulos de cálculo
-              </p>
-              <ul className="space-y-0.5">
-                {ACTIVE_MODULES.map((mod) => {
-                  const Icon = mod.icon;
-                  const active = mod.id === activeModule.id;
-                  return (
-                    <li key={mod.id}>
-                      <button
-                        type="button"
-                        onClick={() => selectModule(mod.id)}
-                        aria-current={active ? 'page' : undefined}
-                        className={`flex w-full items-center gap-2.5 rounded-[8px] px-2.5 py-2 text-left text-sm transition-colors focus-visible:outline-2 focus-visible:outline-[var(--adw-accent)] ${
-                          active
-                            ? 'bg-[var(--adw-accent-soft)] font-semibold text-[var(--adw-accent)]'
-                            : 'text-[var(--adw-text)] hover:bg-[var(--adw-control-hover)]'
-                        }`}
-                      >
-                        <Icon
-                          className="h-4 w-4 shrink-0"
-                          strokeWidth={1.75}
-                        />
-                        <span className="min-w-0 flex-1 truncate">
-                          {mod.shortName}
-                        </span>
-                        <ChevronRight
-                          className="h-3.5 w-3.5 shrink-0 opacity-40 lg:hidden"
-                          strokeWidth={1.75}
-                        />
-                      </button>
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
-
-            <div>
-              <p className="px-2.5 pb-1.5 text-xs font-semibold text-[var(--adw-text-muted)]">
-                Fase 2 — Em breve
-              </p>
-              <ul className="space-y-0.5">
-                {COMING_SOON_MODULES.map((mod) => {
-                  const Icon = mod.icon;
-                  const active = mod.id === activeModule.id;
-                  return (
-                    <li key={mod.id}>
-                      <button
-                        type="button"
-                        onClick={() => selectModule(mod.id)}
-                        aria-current={active ? 'page' : undefined}
-                        className={`flex w-full items-center gap-2.5 rounded-[8px] px-2.5 py-1.5 text-left text-xs transition-colors focus-visible:outline-2 focus-visible:outline-[var(--adw-accent)] ${
-                          active
-                            ? 'bg-[var(--adw-accent-soft)] font-semibold text-[var(--adw-accent)]'
-                            : 'text-[var(--adw-text-muted)] hover:bg-[var(--adw-control-hover)] hover:text-[var(--adw-text)]'
-                        }`}
-                      >
-                        <Icon
-                          className="h-3.5 w-3.5 shrink-0 opacity-75"
-                          strokeWidth={1.75}
-                        />
-                        <span className="min-w-0 flex-1 truncate">
-                          {mod.shortName}
-                        </span>
-                        <span className="shrink-0 text-[11px] opacity-70">
-                          Em breve
-                        </span>
-                      </button>
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
+            {groupedModules.map((group) => (
+              <div key={group.category}>
+                <p className="px-2.5 pb-1 text-[11px] font-semibold tracking-wide text-[var(--adw-text-muted)] uppercase">
+                  {group.category}
+                </p>
+                <ul className="space-y-0.5">
+                  {group.modules.map((mod) => {
+                    const Icon = mod.icon;
+                    const active = mod.id === activeModule.id;
+                    return (
+                      <li key={mod.id}>
+                        <button
+                          type="button"
+                          onClick={() => selectModule(mod.id)}
+                          aria-current={active ? 'page' : undefined}
+                          className={`flex w-full items-center gap-2.5 rounded-[8px] px-2.5 py-2 text-left text-sm transition-colors focus-visible:outline-2 focus-visible:outline-[var(--adw-accent)] ${
+                            active
+                              ? 'bg-[var(--adw-accent-soft)] font-semibold text-[var(--adw-accent)]'
+                              : 'text-[var(--adw-text)] hover:bg-[var(--adw-control-hover)]'
+                          }`}
+                        >
+                          <Icon
+                            className="h-4 w-4 shrink-0"
+                            strokeWidth={1.75}
+                          />
+                          <span className="min-w-0 flex-1 truncate">
+                            {mod.shortName}
+                          </span>
+                          <ChevronRight
+                            className="h-3.5 w-3.5 shrink-0 opacity-40 lg:hidden"
+                            strokeWidth={1.75}
+                          />
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            ))}
           </nav>
 
           {/* Atalho discreto no rodapé da sidebar para apoiar o projeto */}
@@ -377,8 +456,12 @@ export default function App() {
           }`}
         >
           {/* AdwHeaderBar */}
-          <header className="no-print flex h-12 shrink-0 items-center justify-between gap-3 border-b border-[var(--adw-border)] bg-[var(--adw-header-bg)] px-3 sm:px-4">
-            <div className="flex min-w-0 items-center gap-2">
+          <header
+            data-tauri-drag-region={inTauri ? true : undefined}
+            onMouseDown={handleHeaderMouseDown}
+            className="no-print flex h-12 shrink-0 select-none items-center justify-between gap-3 border-b border-[var(--adw-border)] bg-[var(--adw-header-bg)] px-3 sm:px-4"
+          >
+            <div className="flex shrink-0 items-center gap-2">
               <button
                 type="button"
                 onClick={() => setMobileShowDetail(false)}
@@ -391,11 +474,11 @@ export default function App() {
             </div>
 
             {/* Título do módulo ao centro */}
-            <h1 className="min-w-0 truncate text-center text-sm font-bold text-[var(--adw-text)] sm:text-base">
+            <h1 className="pointer-events-none min-w-0 flex-1 truncate px-1 text-center text-sm font-bold text-[var(--adw-text)] sm:text-base">
               {activeModule.name}
             </h1>
 
-            {/* Controles à direita: tema + menu ☰ */}
+            {/* Controles à direita: tema + menu ☰ + controles de janela GNOME (no Tauri) */}
             <div className="relative flex shrink-0 items-center gap-1.5" ref={menuRef}>
               <button
                 type="button"
@@ -428,39 +511,75 @@ export default function App() {
                 <Menu className="h-4 w-4" strokeWidth={1.75} />
               </button>
 
+              {inTauri && (
+                <div className="ml-1 flex items-center gap-1.5 border-l border-[var(--adw-border)] pl-2.5">
+                  <button
+                    type="button"
+                    onClick={() => getCurrentWindow().minimize().catch(() => {})}
+                    aria-label="Minimizar janela"
+                    title="Minimizar"
+                    className="flex h-7 w-7 items-center justify-center rounded-full bg-[var(--adw-control-bg)] text-[var(--adw-text)] transition-colors hover:bg-[var(--adw-control-hover)] focus-visible:outline-2 focus-visible:outline-[var(--adw-accent)]"
+                  >
+                    <Minus className="h-3.5 w-3.5" strokeWidth={2} />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      getCurrentWindow().toggleMaximize().catch(() => {})
+                    }
+                    aria-label={
+                      isMaximized ? 'Restaurar janela' : 'Maximizar janela'
+                    }
+                    title={isMaximized ? 'Restaurar' : 'Maximizar'}
+                    className="flex h-7 w-7 items-center justify-center rounded-full bg-[var(--adw-control-bg)] text-[var(--adw-text)] transition-colors hover:bg-[var(--adw-control-hover)] focus-visible:outline-2 focus-visible:outline-[var(--adw-accent)]"
+                  >
+                    {isMaximized ? (
+                      <Minimize2 className="h-3.5 w-3.5" strokeWidth={1.9} />
+                    ) : (
+                      <Maximize2 className="h-3.5 w-3.5" strokeWidth={1.9} />
+                    )}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => getCurrentWindow().close().catch(() => {})}
+                    aria-label="Fechar janela"
+                    title="Fechar"
+                    className="flex h-7 w-7 items-center justify-center rounded-full bg-[var(--adw-control-bg)] text-[var(--adw-text)] transition-colors hover:bg-[#e01b24] hover:text-white focus-visible:outline-2 focus-visible:outline-[var(--adw-accent)]"
+                  >
+                    <X className="h-3.5 w-3.5" strokeWidth={2} />
+                  </button>
+                </div>
+              )}
+
               {menuOpen && (
                 <div
                   role="menu"
                   className="absolute top-10 right-0 z-40 w-60 rounded-[12px] border border-[var(--adw-border)] bg-[var(--adw-card-bg)] p-1.5 shadow-xl"
                 >
-                  {!activeModule.comingSoon && (
-                    <>
-                      <button
-                        type="button"
-                        role="menuitem"
-                        onClick={() => {
-                          setMenuOpen(false);
-                          resetActiveModule();
-                        }}
-                        className="flex w-full items-center gap-2.5 rounded-[6px] px-3 py-2 text-left text-sm text-[var(--adw-text)] hover:bg-[var(--adw-control-hover)]"
-                      >
-                        <RotateCcw className="h-4 w-4 text-[var(--adw-text-muted)]" strokeWidth={1.75} />
-                        Redefinir valores de exemplo
-                      </button>
-                      <button
-                        type="button"
-                        role="menuitem"
-                        onClick={() => {
-                          setMenuOpen(false);
-                          copyActiveResults();
-                        }}
-                        className="flex w-full items-center gap-2.5 rounded-[6px] px-3 py-2 text-left text-sm text-[var(--adw-text)] hover:bg-[var(--adw-control-hover)]"
-                      >
-                        <Copy className="h-4 w-4 text-[var(--adw-text-muted)]" strokeWidth={1.75} />
-                        Copiar resultados
-                      </button>
-                    </>
-                  )}
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      setMenuOpen(false);
+                      resetActiveModule();
+                    }}
+                    className="flex w-full items-center gap-2.5 rounded-[6px] px-3 py-2 text-left text-sm text-[var(--adw-text)] hover:bg-[var(--adw-control-hover)]"
+                  >
+                    <RotateCcw className="h-4 w-4 text-[var(--adw-text-muted)]" strokeWidth={1.75} />
+                    Redefinir valores de exemplo
+                  </button>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      setMenuOpen(false);
+                      copyActiveResults();
+                    }}
+                    className="flex w-full items-center gap-2.5 rounded-[6px] px-3 py-2 text-left text-sm text-[var(--adw-text)] hover:bg-[var(--adw-control-hover)]"
+                  >
+                    <Copy className="h-4 w-4 text-[var(--adw-text-muted)]" strokeWidth={1.75} />
+                    Copiar resultados
+                  </button>
 
                   <button
                     type="button"
@@ -510,26 +629,7 @@ export default function App() {
           {/* Conteúdo rolável do módulo */}
           <main className="flex-1 overflow-y-auto p-4 sm:p-6">
             <div className="mx-auto max-w-[1260px]">
-              {activeModule.comingSoon || !ActiveComponent ? (
-                <div className="mx-auto mt-10 max-w-lg rounded-[12px] border border-[var(--adw-border)] bg-[var(--adw-card-bg)] p-8 text-center">
-                  <activeModule.icon
-                    className="mx-auto mb-3 h-10 w-10 text-[var(--adw-accent)]"
-                    strokeWidth={1.5}
-                  />
-                  <h2 className="text-lg font-semibold">{activeModule.name}</h2>
-                  <p className="mt-2 text-sm text-[var(--adw-text-muted)]">
-                    Este módulo faz parte da Fase 2 do {APP_NAME} e estará
-                    disponível em uma atualização futura.
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() => selectModule(ACTIVE_MODULES[0].id)}
-                    className="mt-5 rounded-[6px] bg-[var(--adw-accent)] px-4 py-2 text-sm font-medium text-[var(--adw-accent-fg)] hover:bg-[var(--adw-accent-hover)]"
-                  >
-                    Voltar ao Freio a Disco
-                  </button>
-                </div>
-              ) : (
+              {ActiveComponent && (
                 <ActiveComponent
                   params={activeParams}
                   onChange={(next) => updateModuleParams(activeModule, next)}

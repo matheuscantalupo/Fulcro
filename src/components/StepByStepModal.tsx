@@ -52,21 +52,21 @@ export function StepByStepModal({ step, onClose }: StepByStepModalProps) {
         </div>
 
         <div className="space-y-4 p-5">
-          <div className="rounded-[10px] border border-[var(--adw-border-subtle)] bg-[var(--adw-window-bg)] p-3.5">
+          <div className="overflow-x-auto rounded-[10px] border border-[var(--adw-border-subtle)] bg-[var(--adw-window-bg)] p-3.5">
             <p className="mb-1.5 text-xs font-medium text-[var(--adw-text-muted)]">
               1. Equação utilizada
             </p>
             <KaTeXBlock latex={step.equationLatex} />
           </div>
 
-          <div className="rounded-[10px] border border-[var(--adw-border-subtle)] bg-[var(--adw-window-bg)] p-3.5">
+          <div className="overflow-x-auto rounded-[10px] border border-[var(--adw-border-subtle)] bg-[var(--adw-window-bg)] p-3.5">
             <p className="mb-1.5 text-xs font-medium text-[var(--adw-text-muted)]">
               2. Substituição numérica
             </p>
             <KaTeXBlock latex={step.substitutionLatex} />
           </div>
 
-          <div className="rounded-[10px] border border-[var(--adw-accent)]/30 bg-[var(--adw-accent-soft)] p-3.5">
+          <div className="overflow-x-auto rounded-[10px] border border-[var(--adw-accent)]/30 bg-[var(--adw-accent-soft)] p-3.5">
             <p className="mb-1.5 text-xs font-medium text-[var(--adw-accent)]">
               3. Resultado
             </p>

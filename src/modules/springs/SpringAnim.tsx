@@ -1,15 +1,26 @@
 import { useEffect, useRef, useState } from 'react';
 import type { AnimationControlState } from '../types';
-import type { SpringParams, SpringResult } from './calc';
+import type {
+  DynamicSpringResult,
+  SpringFatigueCriterion,
+  SpringParams,
+  SpringResult,
+} from './calc';
 import { formatNumber } from '../../utils/format';
 
 interface SpringAnimProps {
   params: SpringParams;
   result: SpringResult;
+  dynamicResult?: DynamicSpringResult | null;
   animState: AnimationControlState;
 }
 
-export function SpringAnim({ params, result, animState }: SpringAnimProps) {
+export function SpringAnim({
+  params,
+  result,
+  dynamicResult,
+  animState,
+}: SpringAnimProps) {
   const [phase, setPhase] = useState(0);
   const stateRef = useRef({ phase: 0, lastTs: 0, lastUiSync: 0 });
   const animRef = useRef(animState);
@@ -112,7 +123,7 @@ export function SpringAnim({ params, result, animState }: SpringAnimProps) {
   const showFlatTop =
     params.endType === 'retificada' || params.endType === 'esquadrada_retificada';
 
-  // Gráfico Força x Deflexão à direita (x: 245..400, y: 48..218)
+  // Gráfico à direita (x: 258..398, y: 56..210)
   const gx0 = 258;
   const gx1 = 398;
   const gy0 = 210;
@@ -127,6 +138,33 @@ export function SpringAnim({ params, result, animState }: SpringAnimProps) {
 
   const dotX = mapX(currentDeflection);
   const dotY = mapY(currentForce);
+
+  // Coordenadas do diagrama de fadiga (quando dynamicResult é válido)
+  const showFatigue = Boolean(dynamicResult && dynamicResult.valid);
+  const criterion: SpringFatigueCriterion = params.fatigueCriterion ?? 'goodman';
+  const maxMpaAxis = showFatigue && dynamicResult
+    ? Math.max(
+        dynamicResult.ssuMpa * 1.08,
+        dynamicResult.tauMMpa * 1.25,
+        dynamicResult.base.ssyMpa * 1.08,
+        100
+      )
+    : 1000;
+  const mapTauX = (val: number) =>
+    gx0 + (Math.min(maxMpaAxis, Math.max(0, val)) / maxMpaAxis) * (gx1 - gx0);
+  const mapTauY = (val: number) =>
+    gy0 - (Math.min(maxMpaAxis, Math.max(0, val)) / maxMpaAxis) * (gy0 - gy1);
+
+  const gerberPoints =
+    showFatigue && dynamicResult
+      ? Array.from({ length: 16 }, (_, idx) => {
+          const tm = (idx / 15) * dynamicResult.ssuMpa;
+          const ta =
+            dynamicResult.sseMpa *
+            (1 - Math.pow(tm / dynamicResult.ssuMpa, 2));
+          return `${mapTauX(tm).toFixed(1)},${mapTauY(Math.max(0, ta)).toFixed(1)}`;
+        }).join(' ')
+      : '';
 
   return (
     <svg
@@ -261,92 +299,200 @@ export function SpringAnim({ params, result, animState }: SpringAnimProps) {
         </text>
       )}
 
-      {/* Gráfico F × y à direita */}
-      <g>
-        <text
-          x={(gx0 + gx1) / 2}
-          y="26"
-          textAnchor="middle"
-          className="fill-[var(--adw-text)] text-[11px] font-semibold"
-        >
-          Curva Força × Deflexão
-        </text>
-        {/* Eixos */}
-        <line
-          x1={gx0}
-          y1={gy1}
-          x2={gx0}
-          y2={gy0}
-          stroke="var(--adw-text-muted)"
-          strokeWidth="1.4"
-        />
-        <line
-          x1={gx0}
-          y1={gy0}
-          x2={gx1}
-          y2={gy0}
-          stroke="var(--adw-text-muted)"
-          strokeWidth="1.4"
-        />
-        {/* Reta da mola até Fs */}
-        <line
-          x1={gx0}
-          y1={gy0}
-          x2={mapX(maxDeflGraph)}
-          y2={mapY(result.valid ? result.fsN : 800)}
-          stroke="#3584e4"
-          strokeWidth="2"
-        />
-        {/* Faixa de trabalho */}
-        <line
-          x1={mapX(yIni)}
-          y1={gy0}
-          x2={mapX(yIni)}
-          y2={mapY(params.fMinN)}
-          stroke="var(--adw-text-muted)"
-          strokeDasharray="2 2"
-        />
-        <line
-          x1={mapX(yIni + yWork)}
-          y1={gy0}
-          x2={mapX(yIni + yWork)}
-          y2={mapY(params.fMaxN)}
-          stroke="var(--adw-text-muted)"
-          strokeDasharray="2 2"
-        />
-        {/* Ponto móvel */}
-        <circle
-          cx={dotX}
-          cy={dotY}
-          r="5"
-          fill={wireColor}
-          stroke="#ffffff"
-          strokeWidth="1.5"
-        />
-        <text
-          x={(gx0 + gx1) / 2}
-          y="228"
-          textAnchor="middle"
-          className="fill-[var(--adw-text-muted)] text-[10px]"
-        >
-          Deflexão δ (mm)
-        </text>
-        <text
-          x={gx0 + 6}
-          y={gy1 + 8}
-          className="fill-[var(--adw-text-muted)] text-[10px]"
-        >
-          F (N)
-        </text>
-        <text
-          x={(gx0 + gx1) / 2}
-          y="252"
-          textAnchor="middle"
-          className="fill-[var(--adw-text-muted)] text-[10.5px] tabular-nums"
-        >
-          τ/Ssy = {formatNumber(ratioStress * 100, { maxDecimals: 0 })}%
-        </text>
-      </g>
+      {/* Gráfico à direita: F × y (estático) ou Diagrama de Fadiga τm × τa (dinâmico) */}
+      {showFatigue && dynamicResult ? (
+        <g>
+          <text
+            x={(gx0 + gx1) / 2}
+            y="26"
+            textAnchor="middle"
+            className="fill-[var(--adw-text)] text-[11px] font-semibold"
+          >
+            Diagrama de Fadiga (τm × τa)
+          </text>
+          <line
+            x1={gx0}
+            y1={gy1}
+            x2={gx0}
+            y2={gy0}
+            stroke="var(--adw-text-muted)"
+            strokeWidth="1.4"
+          />
+          <line
+            x1={gx0}
+            y1={gy0}
+            x2={gx1}
+            y2={gy0}
+            stroke="var(--adw-text-muted)"
+            strokeWidth="1.4"
+          />
+          {/* Linha de escoamento de Langer (Ssy) */}
+          <line
+            x1={gx0}
+            y1={mapTauY(dynamicResult.base.ssyMpa)}
+            x2={mapTauX(dynamicResult.base.ssyMpa)}
+            y2={gy0}
+            stroke="#e5a50a"
+            strokeWidth="1.4"
+            strokeDasharray="3 3"
+          />
+          {/* Critério de fadiga */}
+          {criterion === 'gerber' ? (
+            <polyline
+              points={gerberPoints}
+              fill="none"
+              stroke="#3584e4"
+              strokeWidth="2"
+            />
+          ) : criterion === 'sines' ? (
+            <line
+              x1={gx0}
+              y1={mapTauY(dynamicResult.ssaMpa)}
+              x2={mapTauX(dynamicResult.base.ssyMpa)}
+              y2={mapTauY(dynamicResult.ssaMpa)}
+              stroke="#3584e4"
+              strokeWidth="2"
+            />
+          ) : (
+            <line
+              x1={gx0}
+              y1={mapTauY(dynamicResult.sseMpa)}
+              x2={mapTauX(dynamicResult.ssuMpa)}
+              y2={gy0}
+              stroke="#3584e4"
+              strokeWidth="2"
+            />
+          )}
+          {/* Linha de carga (0,0) -> (tau_m, tau_a) */}
+          <line
+            x1={gx0}
+            y1={gy0}
+            x2={mapTauX(dynamicResult.tauMMpa * 1.25)}
+            y2={mapTauY(dynamicResult.tauAMpa * 1.25)}
+            stroke="var(--adw-text-muted)"
+            strokeDasharray="2 2"
+          />
+          {/* Ponto de operação (τm, τa) */}
+          <circle
+            cx={mapTauX(dynamicResult.tauMMpa)}
+            cy={mapTauY(dynamicResult.tauAMpa)}
+            r="5"
+            fill={dynamicResult.nf >= 1.5 ? '#26a269' : '#e01b24'}
+            stroke="#ffffff"
+            strokeWidth="1.5"
+          />
+          <text
+            x={(gx0 + gx1) / 2}
+            y="228"
+            textAnchor="middle"
+            className="fill-[var(--adw-text-muted)] text-[10px]"
+          >
+            τm (MPa)
+          </text>
+          <text
+            x={gx0 + 6}
+            y={gy1 + 8}
+            className="fill-[var(--adw-text-muted)] text-[10px]"
+          >
+            τa (MPa)
+          </text>
+          <text
+            x={(gx0 + gx1) / 2}
+            y="252"
+            textAnchor="middle"
+            className="fill-[var(--adw-text-muted)] text-[10.5px] tabular-nums"
+          >
+            nf = {formatNumber(dynamicResult.nf, { maxDecimals: 2 })} · fn/f_op ={' '}
+            {formatNumber(dynamicResult.surgeRatio, { maxDecimals: 1 })}×
+          </text>
+        </g>
+      ) : (
+        <g>
+          <text
+            x={(gx0 + gx1) / 2}
+            y="26"
+            textAnchor="middle"
+            className="fill-[var(--adw-text)] text-[11px] font-semibold"
+          >
+            Curva Força × Deflexão
+          </text>
+          {/* Eixos */}
+          <line
+            x1={gx0}
+            y1={gy1}
+            x2={gx0}
+            y2={gy0}
+            stroke="var(--adw-text-muted)"
+            strokeWidth="1.4"
+          />
+          <line
+            x1={gx0}
+            y1={gy0}
+            x2={gx1}
+            y2={gy0}
+            stroke="var(--adw-text-muted)"
+            strokeWidth="1.4"
+          />
+          {/* Reta da mola até Fs */}
+          <line
+            x1={gx0}
+            y1={gy0}
+            x2={mapX(maxDeflGraph)}
+            y2={mapY(result.valid ? result.fsN : 800)}
+            stroke="#3584e4"
+            strokeWidth="2"
+          />
+          {/* Faixa de trabalho */}
+          <line
+            x1={mapX(yIni)}
+            y1={gy0}
+            x2={mapX(yIni)}
+            y2={mapY(params.fMinN)}
+            stroke="var(--adw-text-muted)"
+            strokeDasharray="2 2"
+          />
+          <line
+            x1={mapX(yIni + yWork)}
+            y1={gy0}
+            x2={mapX(yIni + yWork)}
+            y2={mapY(params.fMaxN)}
+            stroke="var(--adw-text-muted)"
+            strokeDasharray="2 2"
+          />
+          {/* Ponto móvel */}
+          <circle
+            cx={dotX}
+            cy={dotY}
+            r="5"
+            fill={wireColor}
+            stroke="#ffffff"
+            strokeWidth="1.5"
+          />
+          <text
+            x={(gx0 + gx1) / 2}
+            y="228"
+            textAnchor="middle"
+            className="fill-[var(--adw-text-muted)] text-[10px]"
+          >
+            Deflexão δ (mm)
+          </text>
+          <text
+            x={gx0 + 6}
+            y={gy1 + 8}
+            className="fill-[var(--adw-text-muted)] text-[10px]"
+          >
+            F (N)
+          </text>
+          <text
+            x={(gx0 + gx1) / 2}
+            y="252"
+            textAnchor="middle"
+            className="fill-[var(--adw-text-muted)] text-[10.5px] tabular-nums"
+          >
+            τ/Ssy = {formatNumber(ratioStress * 100, { maxDecimals: 0 })}%
+          </text>
+        </g>
+      )}
     </svg>
   );
 }

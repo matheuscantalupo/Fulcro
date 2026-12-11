@@ -11,21 +11,25 @@
       projetarem elementos de máquinas em tempo real, com fórmulas passo a passo em KaTeX
       e animações parametrizadas em escala.
     </p>
-    <p>Módulos disponíveis na versão 0.1.0:</p>
+    <p>Todos os 13 módulos de elementos de máquinas:</p>
     <ul>
-      <li>Freio a Disco (espaço ilimitado e espaço limitado)</li>
-      <li>Freio a Tambor (sapata interna articulada dupla)</li>
-      <li>Molas Helicoidais de Compressão (projeto estático e flambagem)</li>
-      <li>Engrenagens Cilíndricas de Dentes Retos (perfil evolvente e flexão de Lewis)</li>
-      <li>Rodas Dentadas e Corrente de Rolos (ANSI)</li>
+      <li>Freio a Disco e Freio a Tambor</li>
+      <li>Embreagem de Disco (pressão e desgaste uniformes)</li>
+      <li>Molas Helicoidais de Compressão (projeto estático e dinâmico/fadiga)</li>
+      <li>Molas Helicoidais de Tração e de Torção</li>
+      <li>Engrenagens Cilíndricas de Dentes Retos</li>
+      <li>Rodas Dentadas, Corrente de Rolos e Correias em V</li>
+      <li>Rolamentos (Vida L10) e Eixos (DE-Goodman / DE-Gerber)</li>
+      <li>Parafusos de Potência e Juntas Parafusadas</li>
     </ul>
   </description>
   <launchable type="desktop-id">fulcro.desktop</launchable>
   <categories>
     <category>Education</category>
-    <category>Engineering</category>
+    <category>Science</category>
   </categories>
   <releases>
+    <release version="0.2.0" date="2026-12-11"/>
     <release version="0.1.0" date="2026-12-07"/>
   </releases>
 </component>

@@ -116,7 +116,10 @@ export const SPRING_END_CONDITIONS: Record<
   engastada_livre: { label: 'Uma engastada e outra livre', alpha: 2.0 },
 };
 
+export type SpringFatigueCriterion = 'goodman' | 'gerber' | 'sines';
+
 export interface SpringParams {
+  designMode?: 'static' | 'dynamic';
   fMaxN: number;
   fMinN: number;
   yMm: number;
@@ -126,9 +129,13 @@ export interface SpringParams {
   setRemoval: boolean;
   endType: SpringEndType;
   endCondition: SpringEndCondition;
+  shotPeened?: boolean;
+  fatigueCriterion?: SpringFatigueCriterion;
+  opFreqHz?: number;
 }
 
 export const SPRING_DEFAULT_PARAMS: SpringParams = {
+  designMode: 'static',
   fMaxN: 735,
   fMinN: 122.5,
   yMm: 5,
@@ -138,6 +145,9 @@ export const SPRING_DEFAULT_PARAMS: SpringParams = {
   setRemoval: true,
   endType: 'esquadrada_retificada',
   endCondition: 'ambas_paralelas',
+  shotPeened: false,
+  fatigueCriterion: 'goodman',
+  opFreqHz: 15,
 };
 
 export interface SpringResult {
@@ -161,6 +171,29 @@ export interface SpringResult {
   l0Mm: number;
   bucklingLimitMm: number;
   bucklingSafe: boolean;
+  warnings: ValidationMessage[];
+  steps: Record<string, StepByStepInfo>;
+}
+
+export interface DynamicSpringResult {
+  valid: boolean;
+  base: SpringResult;
+  faN: number;
+  fmN: number;
+  tauAMpa: number;
+  tauMMpa: number;
+  tauMaxMpa: number;
+  tauMinMpa: number;
+  ssuMpa: number;
+  ssaMpa: number;
+  ssmMpa: number;
+  sseMpa: number;
+  nf: number;
+  ny: number;
+  activeMassKg: number;
+  naturalFreqHz: number;
+  surgeRatio: number;
+  surgeSafe: boolean;
   warnings: ValidationMessage[];
   steps: Record<string, StepByStepInfo>;
 }
@@ -377,3 +410,243 @@ export function calculateSpring(params: SpringParams): SpringResult {
     steps,
   };
 }
+
+export function calculateDynamicSpring(
+  params: SpringParams
+): DynamicSpringResult {
+  const base = calculateSpring(params);
+  if (!base.valid) {
+    return {
+      valid: false,
+      base,
+      faN: NaN,
+      fmN: NaN,
+      tauAMpa: NaN,
+      tauMMpa: NaN,
+      tauMaxMpa: NaN,
+      tauMinMpa: NaN,
+      ssuMpa: NaN,
+      ssaMpa: NaN,
+      ssmMpa: NaN,
+      sseMpa: NaN,
+      nf: NaN,
+      ny: NaN,
+      activeMassKg: NaN,
+      naturalFreqHz: NaN,
+      surgeRatio: NaN,
+      surgeSafe: false,
+      warnings: base.warnings,
+      steps: {},
+    };
+  }
+
+  const warnings: ValidationMessage[] = [...base.warnings];
+  const { fMaxN, fMinN, dMm } = params;
+  const shotPeened = Boolean(params.shotPeened);
+  const criterion = params.fatigueCriterion ?? 'goodman';
+  const opFreqHz = params.opFreqHz ?? 15;
+
+  const faN = (fMaxN - fMinN) / 2;
+  const fmN = (fMaxN + fMinN) / 2;
+
+  // Para carregamento cíclico/fadiga utiliza-se o fator de Wahl Kw
+  const geomFactor = (base.kw * 8 * base.dMeanMm) / (Math.PI * Math.pow(dMm, 3));
+  const tauAMpa = geomFactor * faN;
+  const tauMMpa = geomFactor * fmN;
+  const tauMaxMpa = tauAMpa + tauMMpa;
+  const tauMinMpa = tauMMpa - tauAMpa;
+
+  // Dados de Zimmerli (Budynas & Nisbett / Shigley Cap. 10)
+  const ssaMpa = shotPeened ? 398 : 241;
+  const ssmMpa = shotPeened ? 534 : 379;
+  const ssuMpa = 0.67 * base.sutMpa;
+
+  if (ssmMpa >= ssuMpa) {
+    warnings.push({
+      id: 'spring-dyn-ssu-low',
+      severity: 'error',
+      title: 'Resistência última em torção (Ssu) insuficiente para o critério de Zimmerli',
+      description: 'Reduza o diâmetro do fio ou selecione material de maior resistência.',
+    });
+    return {
+      valid: false,
+      base,
+      faN,
+      fmN,
+      tauAMpa,
+      tauMMpa,
+      tauMaxMpa,
+      tauMinMpa,
+      ssuMpa,
+      ssaMpa,
+      ssmMpa,
+      sseMpa: NaN,
+      nf: NaN,
+      ny: NaN,
+      activeMassKg: NaN,
+      naturalFreqHz: NaN,
+      surgeRatio: NaN,
+      surgeSafe: false,
+      warnings,
+      steps: {},
+    };
+  }
+
+  const sseMpa = ssaMpa / (1 - Math.pow(ssmMpa / ssuMpa, 2));
+
+  let nf: number;
+  if (criterion === 'gerber') {
+    if (tauMMpa <= 0) {
+      nf = sseMpa / tauAMpa;
+    } else {
+      const term = (tauAMpa * ssuMpa) / (tauMMpa * sseMpa);
+      // Solução positiva exata da parábola de Gerber: (nf*tau_a/Sse) + (nf*tau_m/Ssu)^2 = 1
+      nf =
+        0.5 *
+        (ssuMpa / tauMMpa) *
+        (ssuMpa / tauMMpa) *
+        (tauAMpa / sseMpa) *
+        (-1 + Math.sqrt(1 + Math.pow((2 * tauMMpa * sseMpa) / (ssuMpa * tauAMpa), 2)));
+      void term;
+    }
+  } else if (criterion === 'sines') {
+    nf = ssaMpa / tauAMpa;
+  } else {
+    // Goodman modificado (Shigley)
+    nf = 1 / (tauAMpa / sseMpa + tauMMpa / ssuMpa);
+  }
+
+  const ny = base.ssyMpa / tauMaxMpa;
+
+  // Massa ativa (aço rho = 7850 kg/m³) e frequência natural de ressonância (ambas extremidades apoiadas)
+  const rhoSteel = 7850;
+  const activeLengthMm = Math.PI * base.dMeanMm * base.naAdopted;
+  const wireAreaMm2 = (Math.PI * dMm * dMm) / 4;
+  const activeMassKg = rhoSteel * wireAreaMm2 * activeLengthMm * 1e-9;
+  const naturalFreqHz = 0.5 * Math.sqrt((base.kNmm * 1000) / activeMassKg);
+  const surgeRatio = opFreqHz > 0 ? naturalFreqHz / opFreqHz : Infinity;
+  const surgeSafe = surgeRatio >= 15;
+
+  if (nf < 1.5) {
+    warnings.push({
+      id: 'spring-dyn-nf-low',
+      severity: nf < 1 ? 'error' : 'warning',
+      title: `Coeficiente de segurança à fadiga nf = ${formatNumber(nf, { maxDecimals: 3 })} < 1,5`,
+      description:
+        'Para vida infinita recomenda-se nf ≥ 1,5. Considere jateamento (shot-peening), fio mais espesso ou maior índice C.',
+    });
+  }
+  if (ny < 1.2) {
+    warnings.push({
+      id: 'spring-dyn-ny-low',
+      severity: ny < 1 ? 'error' : 'warning',
+      title: `Segurança ao escoamento sob carga máxima ny = ${formatNumber(ny, { maxDecimals: 3 })} < 1,2`,
+      description: 'A tensão máxima τ_máx aproxima-se de Ssy (linha de Langer).',
+    });
+  }
+  if (opFreqHz > 0 && !surgeSafe) {
+    warnings.push({
+      id: 'spring-dyn-surge',
+      severity: 'warning',
+      title: `Risco de ressonância (surging): fn / f_op = ${formatNumber(surgeRatio, { maxDecimals: 1 })} < 15`,
+      description:
+        'Budynas recomenda fn ≥ 15·f_op (idealmente ≥ 20·f_op) para evitar vibração harmônica nas espiras.',
+    });
+  }
+
+  const criterionLabel =
+    criterion === 'gerber'
+      ? 'Gerber'
+      : criterion === 'sines'
+        ? 'Sines'
+        : 'Goodman modificado';
+
+  const steps: Record<string, StepByStepInfo> = {
+    faFm: {
+      title: 'Força alternada (Fa) e força média (Fm)',
+      equationLatex:
+        'F_a = \\frac{F_{\\max} - F_{\\min}}{2},\\quad F_m = \\frac{F_{\\max} + F_{\\min}}{2}',
+      substitutionLatex: `F_a = \\frac{${formatLatexNum(fMaxN)} - ${formatLatexNum(fMinN)}}{2},\\quad F_m = \\frac{${formatLatexNum(fMaxN)} + ${formatLatexNum(fMinN)}}{2}`,
+      resultLatex: `F_a = ${formatLatexNum(faN, 2)}\\text{ N},\\quad F_m = ${formatLatexNum(fmN, 2)}\\text{ N}`,
+    },
+    tauA: {
+      title: 'Tensão cisalhante alternada (τa)',
+      equationLatex: '\\tau_a = K_w \\cdot \\frac{8 \\cdot F_a \\cdot D}{\\pi \\cdot d^3}',
+      substitutionLatex: `\\tau_a = ${formatLatexNum(base.kw, 5)} \\cdot \\frac{8 \\cdot ${formatLatexNum(faN, 2)} \\cdot ${formatLatexNum(base.dMeanMm)}}{\\pi \\cdot ${formatLatexNum(dMm)}^3}`,
+      resultLatex: `\\tau_a = ${formatLatexNum(tauAMpa, 2)}\\text{ MPa}`,
+    },
+    tauM: {
+      title: 'Tensão cisalhante média (τm)',
+      equationLatex: '\\tau_m = K_w \\cdot \\frac{8 \\cdot F_m \\cdot D}{\\pi \\cdot d^3}',
+      substitutionLatex: `\\tau_m = ${formatLatexNum(base.kw, 5)} \\cdot \\frac{8 \\cdot ${formatLatexNum(fmN, 2)} \\cdot ${formatLatexNum(base.dMeanMm)}}{\\pi \\cdot ${formatLatexNum(dMm)}^3}`,
+      resultLatex: `\\tau_m = ${formatLatexNum(tauMMpa, 2)}\\text{ MPa}`,
+    },
+    ssu: {
+      title: 'Resistência última em torção (Ssu)',
+      equationLatex: 'S_{su} = 0{,}67 \\cdot S_{ut}',
+      substitutionLatex: `S_{su} = 0{,}67 \\cdot ${formatLatexNum(base.sutMpa, 2)}`,
+      resultLatex: `S_{su} = ${formatLatexNum(ssuMpa, 2)}\\text{ MPa}`,
+    },
+    sse: {
+      title: 'Limite de resistência à fadiga em torção (Sse — Zimmerli)',
+      equationLatex:
+        'S_{se} = \\frac{S_{sa}}{1 - \\left(\\frac{S_{sm}}{S_{su}}\\right)^2}',
+      substitutionLatex: `S_{se} = \\frac{${formatLatexNum(ssaMpa, 0)}}{1 - \\left(\\frac{${formatLatexNum(ssmMpa, 0)}}{${formatLatexNum(ssuMpa, 2)}}\\right)^2}`,
+      resultLatex: `S_{se} = ${formatLatexNum(sseMpa, 2)}\\text{ MPa}`,
+      notes: shotPeened
+        ? 'Com jateamento (Zimmerli): Ssa = 398 MPa, Ssm = 534 MPa.'
+        : 'Sem jateamento (Zimmerli): Ssa = 241 MPa, Ssm = 379 MPa.',
+    },
+    nf: {
+      title: `Coeficiente de segurança à fadiga (${criterionLabel})`,
+      equationLatex:
+        criterion === 'sines'
+          ? 'n_f = \\frac{S_{sa}}{\\tau_a}'
+          : criterion === 'gerber'
+            ? '\\frac{n_f\\,\\tau_a}{S_{se}} + \\left(\\frac{n_f\\,\\tau_m}{S_{su}}\\right)^2 = 1'
+            : 'n_f = \\frac{1}{\\frac{\\tau_a}{S_{se}} + \\frac{\\tau_m}{S_{su}}}',
+      substitutionLatex:
+        criterion === 'sines'
+          ? `n_f = \\frac{${formatLatexNum(ssaMpa, 0)}}{${formatLatexNum(tauAMpa, 2)}}`
+          : `\\tau_a = ${formatLatexNum(tauAMpa, 2)}\\text{ MPa},\\; \\tau_m = ${formatLatexNum(tauMMpa, 2)}\\text{ MPa},\\; S_{se} = ${formatLatexNum(sseMpa, 2)}\\text{ MPa},\\; S_{su} = ${formatLatexNum(ssuMpa, 2)}\\text{ MPa}`,
+      resultLatex: `n_f = ${formatLatexNum(nf, 3)}`,
+    },
+    ny: {
+      title: 'Coeficiente de segurança ao escoamento cíclico (ny)',
+      equationLatex: 'n_y = \\frac{S_{sy}}{\\tau_a + \\tau_m}',
+      substitutionLatex: `n_y = \\frac{${formatLatexNum(base.ssyMpa, 2)}}{${formatLatexNum(tauAMpa, 2)} + ${formatLatexNum(tauMMpa, 2)}}`,
+      resultLatex: `n_y = ${formatLatexNum(ny, 3)}`,
+    },
+    fn: {
+      title: 'Frequência natural fundamental (fn — surging)',
+      equationLatex:
+        'f_n = \\frac{1}{2}\\sqrt{\\frac{k}{m_a}},\\quad m_a = \\rho\\,\\frac{\\pi d^2}{4}\\,\\pi D N_a',
+      substitutionLatex: `f_n = \\frac{1}{2}\\sqrt{\\frac{${formatLatexNum(base.kNmm * 1000, 0)}}{${formatLatexNum(activeMassKg, 4)}}}`,
+      resultLatex: `f_n = ${formatLatexNum(naturalFreqHz, 1)}\\text{ Hz}\\; (${formatLatexNum(surgeRatio, 1)}\\times f_{\\text{op}})`,
+    },
+  };
+
+  return {
+    valid: true,
+    base,
+    faN,
+    fmN,
+    tauAMpa,
+    tauMMpa,
+    tauMaxMpa,
+    tauMinMpa,
+    ssuMpa,
+    ssaMpa,
+    ssmMpa,
+    sseMpa,
+    nf,
+    ny,
+    activeMassKg,
+    naturalFreqHz,
+    surgeRatio,
+    surgeSafe,
+    warnings,
+    steps,
+  };
+}
+

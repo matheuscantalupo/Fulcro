@@ -1,6 +1,6 @@
 [package]
 name = "fulcro"
-version = "0.1.0"
+version = "0.2.0"
 description = "Projeto de elementos de máquinas para estudantes de Engenharia Mecânica"
 authors = ["Matheus Antonio da Silva Cantalupo"]
 license = "GPL-3.0-or-later"

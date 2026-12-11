@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { calculateSpring, SPRING_DEFAULT_PARAMS } from './calc';
+import {
+  calculateDynamicSpring,
+  calculateSpring,
+  SPRING_DEFAULT_PARAMS,
+} from './calc';
 
 function expectClose(actual: number, expected: number, tolRatio = 0.001) {
   const diff = Math.abs(actual - expected);
@@ -41,5 +45,33 @@ describe('Molas Helicoidais de Compressão — Cálculos (B6)', () => {
     expect(res.bucklingSafe).toBe(false);
     expect(res.warnings.some((w) => w.id === 'spring-c-range')).toBe(true);
     expect(res.warnings.some((w) => w.id === 'spring-buckling')).toBe(true);
+  });
+
+  it('calcula projeto dinâmico (Zimmerli / Goodman modificado / surging)', () => {
+    const dynUnpeened = calculateDynamicSpring({
+      ...SPRING_DEFAULT_PARAMS,
+      designMode: 'dynamic',
+      shotPeened: false,
+      fatigueCriterion: 'goodman',
+      opFreqHz: 15,
+    });
+    expect(dynUnpeened.valid).toBe(true);
+    // Fa = (735 - 122.5)/2 = 306.25 N; Fm = (735 + 122.5)/2 = 428.75 N
+    expectClose(dynUnpeened.faN, 306.25, 0.0005);
+    expectClose(dynUnpeened.fmN, 428.75, 0.0005);
+    expect(dynUnpeened.nf).toBeGreaterThan(0.5);
+    expect(dynUnpeened.naturalFreqHz).toBeGreaterThan(100);
+
+    const dynPeened = calculateDynamicSpring({
+      ...SPRING_DEFAULT_PARAMS,
+      designMode: 'dynamic',
+      shotPeened: true,
+      fatigueCriterion: 'goodman',
+      opFreqHz: 15,
+    });
+    expect(dynPeened.valid).toBe(true);
+    // Jateamento deve elevar Sse e nf
+    expect(dynPeened.sseMpa).toBeGreaterThan(dynUnpeened.sseMpa);
+    expect(dynPeened.nf).toBeGreaterThan(dynUnpeened.nf);
   });
 });

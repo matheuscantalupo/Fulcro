@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import type { ModuleComponentProps, ResultGroupData } from '../types';
 import {
   AnimationCardShell,
@@ -13,12 +13,14 @@ import {
 } from '../../components/AdwControls';
 import { formatNumber } from '../../utils/format';
 import {
+  calculateDynamicSpring,
   calculateSpring,
   SPRING_END_CONDITIONS,
   SPRING_END_TYPES,
   SPRING_MATERIALS,
   type SpringEndCondition,
   type SpringEndType,
+  type SpringFatigueCriterion,
   type SpringMaterialId,
   type SpringParams,
 } from './calc';
@@ -32,8 +34,12 @@ export function SpringModule({
   animState,
   onAnimStateChange,
 }: ModuleComponentProps<SpringParams>) {
-  const [activeTab, setActiveTab] = useState<'static' | 'dynamic'>('static');
+  const activeTab = params.designMode ?? 'static';
   const result = useMemo(() => calculateSpring(params), [params]);
+  const dynamicResult = useMemo(
+    () => (activeTab === 'dynamic' ? calculateDynamicSpring(params) : null),
+    [params, activeTab]
+  );
 
   const currentMat = SPRING_MATERIALS[params.materialId] ?? SPRING_MATERIALS.A228;
   const availableDiameters = currentMat.diametersMm;
@@ -51,6 +57,105 @@ export function SpringModule({
   };
 
   const resultGroups: ResultGroupData[] = useMemo(() => {
+    if (activeTab === 'dynamic') {
+      if (!dynamicResult || !dynamicResult.valid) return [];
+      const r = dynamicResult;
+      return [
+        {
+          id: 'spring-dyn-fatigue',
+          title: 'Tensões cíclicas e resistência à fadiga',
+          rows: [
+            {
+              id: 'fa-fm',
+              label: 'Força alternada (Fa) / média (Fm)',
+              value: `${formatNumber(r.faN, { maxDecimals: 2 })} / ${formatNumber(r.fmN, { maxDecimals: 2 })}`,
+              unit: 'N',
+              step: r.steps.faFm,
+            },
+            {
+              id: 'tau-a',
+              label: 'Tensão cisalhante alternada (τa)',
+              value: formatNumber(r.tauAMpa, { maxDecimals: 2 }),
+              unit: 'MPa',
+              step: r.steps.tauA,
+            },
+            {
+              id: 'tau-m',
+              label: 'Tensão cisalhante média (τm)',
+              value: formatNumber(r.tauMMpa, { maxDecimals: 2 }),
+              unit: 'MPa',
+              step: r.steps.tauM,
+            },
+            {
+              id: 'ssu',
+              label: 'Resistência última em torção (Ssu)',
+              value: formatNumber(r.ssuMpa, { maxDecimals: 2 }),
+              unit: 'MPa',
+              step: r.steps.ssu,
+            },
+            {
+              id: 'sse',
+              label: 'Limite de fadiga em torção (Sse)',
+              value: formatNumber(r.sseMpa, { maxDecimals: 2 }),
+              unit: 'MPa',
+              step: r.steps.sse,
+            },
+            {
+              id: 'nf',
+              label: 'Segurança à fadiga (nf)',
+              value: formatNumber(r.nf, { maxDecimals: 3 }),
+              status: r.nf >= 1.5 ? 'success' : r.nf >= 1 ? 'warning' : 'error',
+              step: r.steps.nf,
+            },
+            {
+              id: 'ny',
+              label: 'Segurança ao escoamento cíclico (ny)',
+              value: formatNumber(r.ny, { maxDecimals: 3 }),
+              status: r.ny >= 1.2 ? 'success' : r.ny >= 1 ? 'warning' : 'error',
+              step: r.steps.ny,
+            },
+          ],
+        },
+        {
+          id: 'spring-dyn-surging',
+          title: 'Ressonância (surging) e geometria',
+          rows: [
+            {
+              id: 'fn',
+              label: 'Frequência natural fundamental (fn)',
+              value: formatNumber(r.naturalFreqHz, { maxDecimals: 1 }),
+              unit: 'Hz',
+              step: r.steps.fn,
+            },
+            {
+              id: 'surge-ratio',
+              label: 'Razão fn / f_operação',
+              value: Number.isFinite(r.surgeRatio)
+                ? formatNumber(r.surgeRatio, { maxDecimals: 1 })
+                : '∞',
+              unit: '× (mín. 15×)',
+              status: r.surgeSafe ? 'success' : 'warning',
+            },
+            {
+              id: 'na-dyn',
+              label: 'Espiras ativas (Na adotado) / k',
+              value: `${formatNumber(r.base.naAdopted, { maxDecimals: 2 })} · ${formatNumber(r.base.kNmm, { maxDecimals: 2 })}`,
+              unit: 'N/mm',
+              step: r.base.steps.na,
+            },
+            {
+              id: 'l0-dyn',
+              label: 'Comprimento livre (L₀) / limite flambagem',
+              value: `${formatNumber(r.base.l0Mm, { maxDecimals: 2 })} / ${formatNumber(r.base.bucklingLimitMm, { maxDecimals: 2 })}`,
+              unit: 'mm',
+              status: r.base.bucklingSafe ? 'success' : 'warning',
+              step: r.base.steps.buckling,
+            },
+          ],
+        },
+      ];
+    }
+
     if (!result.valid) return [];
     return [
       {
@@ -168,7 +273,12 @@ export function SpringModule({
         ],
       },
     ];
-  }, [result, params.setRemoval]);
+  }, [activeTab, result, dynamicResult, params.setRemoval]);
+
+  const activeWarnings =
+    activeTab === 'dynamic' && dynamicResult
+      ? dynamicResult.warnings
+      : result.warnings;
 
   return (
     <div className="space-y-4">
@@ -182,7 +292,7 @@ export function SpringModule({
             type="button"
             role="tab"
             aria-selected={activeTab === 'static'}
-            onClick={() => setActiveTab('static')}
+            onClick={() => onChange({ ...params, designMode: 'static' })}
             className={`rounded-[5px] px-3 py-1 text-xs font-medium whitespace-nowrap transition-colors ${
               activeTab === 'static'
                 ? 'bg-[var(--adw-accent)] text-[var(--adw-accent-fg)]'
@@ -195,157 +305,171 @@ export function SpringModule({
             type="button"
             role="tab"
             aria-selected={activeTab === 'dynamic'}
-            onClick={() => setActiveTab('dynamic')}
+            onClick={() => onChange({ ...params, designMode: 'dynamic' })}
             className={`rounded-[5px] px-3 py-1 text-xs font-medium whitespace-nowrap transition-colors ${
               activeTab === 'dynamic'
                 ? 'bg-[var(--adw-accent)] text-[var(--adw-accent-fg)]'
                 : 'text-[var(--adw-text-muted)] hover:text-[var(--adw-text)]'
             }`}
           >
-            Projeto dinâmico (Em breve)
+            Projeto dinâmico (fadiga)
           </button>
         </div>
       </ModuleTopActions>
 
-      {activeTab === 'dynamic' ? (
-        <div className="rounded-[12px] border border-[var(--adw-border)] bg-[var(--adw-card-bg)] p-8 text-center">
-          <h3 className="text-base font-semibold">
-            Projeto dinâmico (fadiga) — Em breve
-          </h3>
-          <p className="mx-auto mt-2 max-w-md text-sm text-[var(--adw-text-muted)]">
-            A verificação à fadiga para molas helicoidais (critério de
-            Zimmerli / Goodman modificado) será adicionada na próxima versão do
-            Fulcro.
-          </p>
-          <button
-            type="button"
-            onClick={() => setActiveTab('static')}
-            className="mt-4 rounded-[6px] bg-[var(--adw-accent)] px-4 py-1.5 text-sm font-medium text-[var(--adw-accent-fg)]"
-          >
-            Voltar ao Projeto estático
-          </button>
-        </div>
-      ) : (
-        <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-12">
-          <div className="space-y-4 xl:col-span-5">
-            <PreferencesGroup title="Cargas e percurso">
-              <SpinRow
-                label="Força máxima (F_máx)"
-                unit="N"
-                value={params.fMaxN}
-                step={10}
-                min={1}
-                decimals={2}
-                onChange={(fMaxN) => onChange({ ...params, fMaxN })}
-              />
-              <SpinRow
-                label="Força mínima (F_mín)"
-                unit="N"
-                value={params.fMinN}
-                step={5}
-                min={0}
-                decimals={2}
-                onChange={(fMinN) => onChange({ ...params, fMinN })}
-              />
-              <SpinRow
-                label="Percurso de trabalho (y)"
-                unit="mm"
-                value={params.yMm}
-                step={0.5}
-                min={0.1}
-                decimals={2}
-                onChange={(yMm) => onChange({ ...params, yMm })}
-              />
-            </PreferencesGroup>
+      <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-12">
+        <div className="space-y-4 xl:col-span-5">
+          <PreferencesGroup title="Cargas e percurso">
+            <SpinRow
+              label="Força máxima (F_máx)"
+              unit="N"
+              value={params.fMaxN}
+              step={10}
+              min={1}
+              decimals={2}
+              onChange={(fMaxN) => onChange({ ...params, fMaxN })}
+            />
+            <SpinRow
+              label="Força mínima (F_mín)"
+              unit="N"
+              value={params.fMinN}
+              step={5}
+              min={0}
+              decimals={2}
+              onChange={(fMinN) => onChange({ ...params, fMinN })}
+            />
+            <SpinRow
+              label="Percurso de trabalho (y)"
+              unit="mm"
+              value={params.yMm}
+              step={0.5}
+              min={0.1}
+              decimals={2}
+              onChange={(yMm) => onChange({ ...params, yMm })}
+            />
+          </PreferencesGroup>
 
-            <PreferencesGroup title="Material e geometria do fio">
-              <SelectRow
-                label="Material ASTM"
-                value={params.materialId}
-                options={Object.values(SPRING_MATERIALS).map((m) => ({
-                  value: m.id,
-                  label: m.name,
-                }))}
-                onChange={handleMaterialChange}
-              />
-              <SelectRow
-                label="Diâmetro do fio (d)"
-                subtitle="Diâmetros padronizados para o material"
-                value={String(params.dMm)}
-                options={availableDiameters.map((d) => ({
-                  value: String(d),
-                  label: `${formatNumber(d, { maxDecimals: 2 })} mm`,
-                }))}
-                onChange={(val) =>
-                  onChange({ ...params, dMm: Number(val) })
+          {activeTab === 'dynamic' && (
+            <PreferencesGroup title="Fadiga e vibração (Zimmerli)">
+              <SelectRow<SpringFatigueCriterion>
+                label="Critério de falha"
+                value={params.fatigueCriterion ?? 'goodman'}
+                options={[
+                  { value: 'goodman', label: 'Goodman modificado' },
+                  { value: 'gerber', label: 'Gerber (parabólico)' },
+                  { value: 'sines', label: 'Sines (torção pura)' },
+                ]}
+                onChange={(fatigueCriterion) =>
+                  onChange({ ...params, fatigueCriterion })
                 }
-              />
-              <SpinRow
-                label="Índice de mola (C = D/d)"
-                subtitle="Recomendado: 4 a 12"
-                value={params.cIndex}
-                step={0.5}
-                min={2}
-                max={24}
-                decimals={2}
-                onChange={(cIndex) => onChange({ ...params, cIndex })}
               />
               <SwitchRow
-                label="Remoção de assentamento"
-                subtitle="Define uso de Ks e limite Ssy mais elevado"
-                checked={params.setRemoval}
-                onChange={(setRemoval) => onChange({ ...params, setRemoval })}
+                label="Jateamento (shot-peening)"
+                subtitle="Eleva limite de Zimmerli (Ssa = 398 MPa)"
+                checked={Boolean(params.shotPeened)}
+                onChange={(shotPeened) => onChange({ ...params, shotPeened })}
+              />
+              <SpinRow
+                label="Frequência de operação (f_op)"
+                subtitle="Para verificar ressonância (fn ≥ 15·f_op)"
+                unit="Hz"
+                value={params.opFreqHz ?? 15}
+                step={1}
+                min={0}
+                decimals={1}
+                onChange={(opFreqHz) => onChange({ ...params, opFreqHz })}
               />
             </PreferencesGroup>
+          )}
 
-            <PreferencesGroup title="Extremidades e apoio">
-              <SelectRow
-                label="Tipo de extremidade"
-                value={params.endType}
-                options={(
-                  Object.keys(SPRING_END_TYPES) as SpringEndType[]
-                ).map((k) => ({
-                  value: k,
-                  label: SPRING_END_TYPES[k].label,
-                }))}
-                onChange={(endType) => onChange({ ...params, endType })}
-              />
-              <SelectRow
-                label="Condição de apoio (flambagem)"
-                value={params.endCondition}
-                options={(
-                  Object.keys(SPRING_END_CONDITIONS) as SpringEndCondition[]
-                ).map((k) => ({
-                  value: k,
-                  label: `${SPRING_END_CONDITIONS[k].label} (α = ${formatNumber(SPRING_END_CONDITIONS[k].alpha, { maxDecimals: 3 })})`,
-                }))}
-                onChange={(endCondition) =>
-                  onChange({ ...params, endCondition })
-                }
-              />
-            </PreferencesGroup>
-          </div>
+          <PreferencesGroup title="Material e geometria do fio">
+            <SelectRow
+              label="Material ASTM"
+              value={params.materialId}
+              options={Object.values(SPRING_MATERIALS).map((m) => ({
+                value: m.id,
+                label: m.name,
+              }))}
+              onChange={handleMaterialChange}
+            />
+            <SelectRow
+              label="Diâmetro do fio (d)"
+              subtitle="Diâmetros padronizados para o material"
+              value={String(params.dMm)}
+              options={availableDiameters.map((d) => ({
+                value: String(d),
+                label: `${formatNumber(d, { maxDecimals: 2 })} mm`,
+              }))}
+              onChange={(val) => onChange({ ...params, dMm: Number(val) })}
+            />
+            <SpinRow
+              label="Índice de mola (C = D/d)"
+              subtitle="Recomendado: 4 a 12"
+              value={params.cIndex}
+              step={0.5}
+              min={2}
+              max={24}
+              decimals={2}
+              onChange={(cIndex) => onChange({ ...params, cIndex })}
+            />
+            <SwitchRow
+              label="Remoção de assentamento"
+              subtitle="Define uso de Ks estático e limite Ssy mais elevado"
+              checked={params.setRemoval}
+              onChange={(setRemoval) => onChange({ ...params, setRemoval })}
+            />
+          </PreferencesGroup>
 
-          <div className="space-y-4 xl:col-span-7">
-            <ValidationBanners messages={result.warnings} />
-
-            <AnimationCardShell
-              title="Visualização da Mola Helicoidal"
-              subtitle={`Oscilação entre ${formatNumber(params.fMinN, { maxDecimals: 1 })} N e ${formatNumber(params.fMaxN, { maxDecimals: 1 })} N (curso ${formatNumber(params.yMm, { maxDecimals: 1 })} mm)`}
-              animState={animState}
-              onAnimStateChange={onAnimStateChange}
-            >
-              <SpringAnim
-                params={params}
-                result={result}
-                animState={animState}
-              />
-            </AnimationCardShell>
-
-            <ResultGroups groups={resultGroups} onOpenStep={onOpenStepByStep} />
-          </div>
+          <PreferencesGroup title="Extremidades e apoio">
+            <SelectRow
+              label="Tipo de extremidade"
+              value={params.endType}
+              options={(
+                Object.keys(SPRING_END_TYPES) as SpringEndType[]
+              ).map((k) => ({
+                value: k,
+                label: SPRING_END_TYPES[k].label,
+              }))}
+              onChange={(endType) => onChange({ ...params, endType })}
+            />
+            <SelectRow
+              label="Condição de apoio (flambagem)"
+              value={params.endCondition}
+              options={(
+                Object.keys(SPRING_END_CONDITIONS) as SpringEndCondition[]
+              ).map((k) => ({
+                value: k,
+                label: `${SPRING_END_CONDITIONS[k].label} (α = ${formatNumber(SPRING_END_CONDITIONS[k].alpha, { maxDecimals: 3 })})`,
+              }))}
+              onChange={(endCondition) => onChange({ ...params, endCondition })}
+            />
+          </PreferencesGroup>
         </div>
-      )}
+
+        <div className="space-y-4 xl:col-span-7">
+          <ValidationBanners messages={activeWarnings} />
+
+          <AnimationCardShell
+            title={
+              activeTab === 'dynamic'
+                ? 'Mola sob Carregamento Cíclico e Diagrama de Fadiga'
+                : 'Visualização da Mola Helicoidal'
+            }
+            subtitle={`Oscilação entre ${formatNumber(params.fMinN, { maxDecimals: 1 })} N e ${formatNumber(params.fMaxN, { maxDecimals: 1 })} N (curso ${formatNumber(params.yMm, { maxDecimals: 1 })} mm)`}
+            animState={animState}
+            onAnimStateChange={onAnimStateChange}
+          >
+            <SpringAnim
+              params={params}
+              result={result}
+              dynamicResult={dynamicResult}
+              animState={animState}
+            />
+          </AnimationCardShell>
+
+          <ResultGroups groups={resultGroups} onOpenStep={onOpenStepByStep} />
+        </div>
+      </div>
 
       <ModuleFooter />
     </div>

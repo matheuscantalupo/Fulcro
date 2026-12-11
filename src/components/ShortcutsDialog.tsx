@@ -7,7 +7,7 @@ interface ShortcutsDialogProps {
 }
 
 const SHORTCUTS = [
-  { keys: '1 – 5', desc: 'Alternar entre os módulos ativos' },
+  { keys: '1 – 9', desc: 'Alternar entre os módulos de cálculo' },
   { keys: 'Espaço', desc: 'Pausar ou retomar a animação (fora de campos)' },
   { keys: 'Ctrl + P', desc: 'Imprimir ou salvar relatório em PDF' },
   { keys: 'Ctrl + D', desc: 'Alternar tema claro / escuro' },
