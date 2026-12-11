@@ -43,28 +43,28 @@ export function BoltedJointsModule({
         rows: [
           {
             id: 'fp-fi',
-            label: 'Carga de prova (Fp) / Pré-carga inicial (Fi)',
+            label: 'Carga de prova (F_{p}) / Pré-carga inicial (F_{i})',
             value: `${formatNumber(result.fpKn, { maxDecimals: 2 })} / ${formatNumber(result.fiKn, { maxDecimals: 2 })}`,
             unit: 'kN',
             step: result.steps.preload,
           },
           {
             id: 'torque',
-            label: 'Torque de aperto recomendado (T = K·Fi·d)',
+            label: 'Torque de aperto recomendado (T = K·F_{i}·d)',
             value: formatNumber(result.torqueNm, { maxDecimals: 1 }),
             unit: 'N·m',
             step: result.steps.preload,
           },
           {
             id: 'stiffness-kb-km',
-            label: 'Rigidez parafuso (kb) / membros (km)',
+            label: 'Rigidez parafuso (k_{b}) / membros (k_{m})',
             value: `${formatNumber(result.kbKnMm, { maxDecimals: 1 })} / ${formatNumber(result.kmKnMm, { maxDecimals: 1 })}`,
             unit: 'kN/mm',
             step: result.steps.stiffness,
           },
           {
             id: 'stiffness-c',
-            label: 'Fator de rigidez da junta (C = kb/(kb+km))',
+            label: 'Fator de rigidez da junta (C = k_{b}/(k_{b}+k_{m}))',
             value: formatNumber(result.stiffnessC, { maxDecimals: 3 }),
             step: result.steps.stiffness,
           },
@@ -76,28 +76,28 @@ export function BoltedJointsModule({
         rows: [
           {
             id: 'fb-fm',
-            label: 'Força no parafuso (Fb) / nos membros (Fm)',
+            label: 'Força no parafuso (F_{b}) / nos membros (F_{m})',
             value: `${formatNumber(result.fbKn, { maxDecimals: 2 })} / ${formatNumber(result.fmKn, { maxDecimals: 2 })}`,
             unit: 'kN',
             step: result.steps.forces,
           },
           {
             id: 'np-yield',
-            label: 'Fator de segurança à prova (np = Fp/Fb)',
+            label: 'Fator de segurança à prova (n_{p} = F_{p}/F_{b})',
             value: formatNumber(result.npYield, { maxDecimals: 2 }),
             status: result.npYield >= 1.1 ? 'success' : result.npYield >= 1 ? 'warning' : 'error',
             step: result.steps.safety,
           },
           {
             id: 'nl-load',
-            label: 'Fator de carga externa (nL)',
+            label: 'Fator de carga externa (n_{L})',
             value: formatNumber(result.nlLoad, { maxDecimals: 2 }),
             status: result.nlLoad >= 1.1 ? 'success' : result.nlLoad >= 1 ? 'warning' : 'error',
             step: result.steps.safety,
           },
           {
             id: 'n0-sep',
-            label: 'Fator contra separação da junta (n0)',
+            label: 'Fator contra separação da junta (n_{0})',
             value: formatNumber(result.n0Separation, { maxDecimals: 2 }),
             status:
               result.n0Separation >= 1.2
@@ -138,8 +138,8 @@ export function BoltedJointsModule({
               onChange={(boltClass) => onChange({ ...params, boltClass })}
             />
             <SwitchRow
-              label="Junta permanente (Fi = 0,90·Fp)"
-              subtitle="Desligado usa junta reutilizável (Fi = 0,75·Fp)"
+              label="Junta permanente (F_{i} = 0,90·F_{p})"
+              subtitle="Desligado usa junta reutilizável (F_{i} = 0,75·F_{p})"
               checked={params.permanentJoint}
               onChange={(permanentJoint) =>
                 onChange({ ...params, permanentJoint })

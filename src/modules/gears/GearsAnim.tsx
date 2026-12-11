@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { AnimationControlState } from '../types';
 import type { GearParams, GearResult } from './calc';
 import { formatNumber } from '../../utils/format';
+import { MathText, SvgMathText } from '../../components/MathText';
 
 interface GearsAnimProps {
   params: GearParams;
@@ -221,7 +222,7 @@ export function GearsAnim({ params, result, animState }: GearsAnimProps) {
             onChange={(e) => setShowLineOfAction(e.target.checked)}
             className="accent-[var(--adw-accent)]"
           />
-          Linha de ação e forças Wt / Wr
+          <MathText text="Linha de ação e forças W_{t} / W_{r}" />
         </label>
       </div>
 
@@ -403,7 +404,7 @@ export function GearsAnim({ params, result, animState }: GearsAnimProps) {
               y={geometry.cy + 40}
               className="fill-[#e01b24] text-[10px] font-bold"
             >
-              Wt
+              <SvgMathText text="W_{t}" />
             </text>
 
             <line
@@ -424,7 +425,7 @@ export function GearsAnim({ params, result, animState }: GearsAnimProps) {
               textAnchor="middle"
               className="fill-[#3584e4] text-[10px] font-bold"
             >
-              Wr
+              <SvgMathText text="W_{r}" />
             </text>
           </g>
         )}
@@ -436,9 +437,13 @@ export function GearsAnim({ params, result, animState }: GearsAnimProps) {
           textAnchor="middle"
           className="fill-[var(--adw-text)] text-[11px] font-medium tabular-nums"
         >
-          {result.valid
-            ? `Pinhão z₁=${params.z1} (${formatNumber(params.n1Rpm, { maxDecimals: 0 })} rpm) · Coroa z₂=${params.z2} (${formatNumber(result.n2Rpm, { maxDecimals: 1 })} rpm) · i=${formatNumber(result.ratioI, { maxDecimals: 2 })}`
-            : 'Parâmetros inválidos'}
+          <SvgMathText
+            text={
+              result.valid
+                ? `Pinhão z_{1}=${params.z1} (${formatNumber(params.n1Rpm, { maxDecimals: 0 })} rpm) · Coroa z_{2}=${params.z2} (${formatNumber(result.n2Rpm, { maxDecimals: 1 })} rpm) · i=${formatNumber(result.ratioI, { maxDecimals: 2 })}`
+                : 'Parâmetros inválidos'
+            }
+          />
         </text>
       </svg>
     </div>

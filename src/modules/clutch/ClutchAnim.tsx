@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { AnimationControlState } from '../types';
 import type { ClutchParams, ClutchResult } from './calc';
 import { formatNumber } from '../../utils/format';
+import { SvgMathText } from '../../components/MathText';
 
 interface ClutchAnimProps {
   params: ClutchParams;
@@ -251,13 +252,13 @@ export function ClutchAnim({ params, result, animState }: ClutchAnimProps) {
               strokeWidth="1.2"
             />
             <text x="248" y="194" textAnchor="middle" className="fill-[var(--adw-text-muted)] text-[10px]">
-              r_i ({formatNumber(params.riMm, { maxDecimals: 0 })})
+              <SvgMathText text={`r_{i} (${formatNumber(params.riMm, { maxDecimals: 0 })})`} />
             </text>
             <text x="380" y="194" textAnchor="middle" className="fill-[var(--adw-text-muted)] text-[10px]">
-              r_o ({formatNumber(params.roMm, { maxDecimals: 0 })})
+              <SvgMathText text={`r_{o} (${formatNumber(params.roMm, { maxDecimals: 0 })})`} />
             </text>
             <text x="243" y="106" textAnchor="end" className="fill-[#3584e4] text-[10px] font-semibold">
-              p_máx
+              <SvgMathText text="p_{máx}" />
             </text>
           </g>
         ) : (
@@ -287,9 +288,13 @@ export function ClutchAnim({ params, result, animState }: ClutchAnimProps) {
           textAnchor="middle"
           className="fill-[var(--adw-text)] text-[11px] font-medium tabular-nums"
         >
-          {result.valid
-            ? `rm = ${formatNumber(result.rmMm, { maxDecimals: 1 })} mm · T_cap = ${formatNumber(result.torqueCapNm, { maxDecimals: 1 })} N·m · FS = ${formatNumber(result.safetyFactor, { maxDecimals: 2 })}`
-            : 'Parâmetros inválidos'}
+          <SvgMathText
+            text={
+              result.valid
+                ? `r_{m} = ${formatNumber(result.rmMm, { maxDecimals: 1 })} mm · T_{cap} = ${formatNumber(result.torqueCapNm, { maxDecimals: 1 })} N·m · FS = ${formatNumber(result.safetyFactor, { maxDecimals: 2 })}`
+                : 'Parâmetros inválidos'
+            }
+          />
         </text>
       </svg>
     </div>

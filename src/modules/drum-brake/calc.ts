@@ -63,7 +63,7 @@ export function calculateDrumBrake(params: DrumBrakeParams): DrumBrakeResult {
       id: 'drum-positive',
       severity: 'error',
       title: 'Dimensões, pressão e atrito devem ser positivos',
-      description: 'Verifique c, r, w, p_máx e μ antes de prosseguir.',
+      description: 'Verifique c, r, w, p_{máx} e μ antes de prosseguir.',
     });
     return {
       valid: false,
@@ -88,7 +88,7 @@ export function calculateDrumBrake(params: DrumBrakeParams): DrumBrakeResult {
       id: 'drum-angles',
       severity: 'error',
       title: 'Ângulos da sapata inválidos',
-      description: 'Deve valer 0° ≤ θ₁ < θ₂ ≤ 180°.',
+      description: 'Deve valer 0° ≤ θ_{1} < θ_{2} ≤ 180°.',
     });
     return {
       valid: false,
@@ -114,7 +114,7 @@ export function calculateDrumBrake(params: DrumBrakeParams): DrumBrakeResult {
       id: 'drum-pivot',
       severity: 'error',
       title: 'Posição do pivô inválida',
-      description: 'bx e by não podem ser ambos nulos (a = 0).',
+      description: 'b_{x} e b_{y} não podem ser ambos nulos (a = 0).',
     });
     return {
       valid: false,
@@ -156,9 +156,9 @@ export function calculateDrumBrake(params: DrumBrakeParams): DrumBrakeResult {
     warnings.push({
       id: 'drum-self-locking',
       severity: 'warning',
-      title: 'Sem autoenergização / risco de autotravamento (Mn ≤ Mf)',
+      title: 'Sem autoenergização / risco de autotravamento (M_{n} ≤ M_{f})',
       description:
-        'Quando Mn ≤ Mf, a sapata trava por atrito ou perde autoenergização. Reduza μ ou reposicione o pivô (a).',
+        'Quando M_{n} ≤ M_{f}, a sapata trava por atrito ou perde autoenergização. Reduza μ ou reposicione o pivô (a).',
     });
   }
 
@@ -184,47 +184,47 @@ export function calculateDrumBrake(params: DrumBrakeParams): DrumBrakeResult {
       resultLatex: `a = ${formatLatexNum(aMm, 4)}\\text{ mm}`,
     },
     mn: {
-      title: 'Momento das forças normais (Mn)',
+      title: 'Momento das forças normais (M_{n})',
       equationLatex:
         'M_n = \\frac{p_{\\max} \\cdot w \\cdot r \\cdot a}{\\operatorname{sen}\\theta_a} \\left[ \\frac{1}{2}(\\theta_2 - \\theta_1) - \\frac{1}{4}(\\operatorname{sen}2\\theta_2 - \\operatorname{sen}2\\theta_1) \\right]',
       substitutionLatex: `M_n = \\frac{${formatLatexNum(pMaxMpa)} \\cdot ${formatLatexNum(wMm)} \\cdot ${formatLatexNum(rMm)} \\cdot ${formatLatexNum(aMm, 4)}}{${formatLatexNum(sinThetaA, 4)} \\cdot 1000} \\cdot ${formatLatexNum(mnBracket, 4)}`,
       resultLatex: `M_n = ${formatLatexNum(mnNm, 3)}\\text{ N}\\cdot\\text{m}`,
     },
     mf: {
-      title: 'Momento das forças de atrito (Mf)',
+      title: 'Momento das forças de atrito (M_{f})',
       equationLatex:
         'M_f = \\frac{\\mu \\cdot p_{\\max} \\cdot w \\cdot r}{\\operatorname{sen}\\theta_a} \\left[ -r(\\cos\\theta_2 - \\cos\\theta_1) - \\frac{a}{2}(\\operatorname{sen}^2\\theta_2 - \\operatorname{sen}^2\\theta_1) \\right]',
       substitutionLatex: `M_f = \\frac{${formatLatexNum(mu)} \\cdot ${formatLatexNum(pMaxMpa)} \\cdot ${formatLatexNum(wMm)} \\cdot ${formatLatexNum(rMm)}}{${formatLatexNum(sinThetaA, 4)} \\cdot 1000} \\cdot ${formatLatexNum(mfBracket, 4)}`,
       resultLatex: `M_f = ${formatLatexNum(mfNm, 3)}\\text{ N}\\cdot\\text{m}`,
     },
     fa: {
-      title: 'Força de acionamento (Fa)',
+      title: 'Força de acionamento (F_{a})',
       equationLatex: 'F_a = \\frac{M_n - M_f}{c}',
       substitutionLatex: `F_a = \\frac{${formatLatexNum(mnNm, 3)} - ${formatLatexNum(mfNm, 3)}}{${formatLatexNum(cM, 4)}}`,
       resultLatex: `F_a = ${formatLatexNum(faN, 2)}\\text{ N}`,
     },
     t1: {
-      title: 'Torque na sapata autoenergizante (T₁)',
+      title: 'Torque na sapata autoenergizante (T_{1})',
       equationLatex:
         'T_1 = \\frac{\\mu \\cdot p_{\\max} \\cdot w \\cdot r^2 (\\cos\\theta_1 - \\cos\\theta_2)}{\\operatorname{sen}\\theta_a}',
       substitutionLatex: `T_1 = \\frac{${formatLatexNum(mu)} \\cdot ${formatLatexNum(pMaxMpa)} \\cdot ${formatLatexNum(wMm)} \\cdot ${formatLatexNum(rMm)}^2 (\\cos ${formatLatexNum(theta1Deg)}^\\circ - \\cos ${formatLatexNum(theta2Deg)}^\\circ)}{${formatLatexNum(sinThetaA, 4)} \\cdot 1000}`,
       resultLatex: `T_1 = ${formatLatexNum(t1Nm, 4)}\\text{ N}\\cdot\\text{m}`,
     },
     pMax2: {
-      title: 'Pressão máxima na sapata autodesenergizante (p_máx,2)',
+      title: 'Pressão máxima na sapata autodesenergizante (p_{máx,2})',
       equationLatex: 'p_{\\max,2} = p_{\\max} \\cdot \\frac{M_n - M_f}{M_n + M_f}',
       substitutionLatex: `p_{\\max,2} = ${formatLatexNum(pMaxMpa)} \\cdot \\frac{${formatLatexNum(mnNm, 3)} - ${formatLatexNum(mfNm, 3)}}{${formatLatexNum(mnNm, 3)} + ${formatLatexNum(mfNm, 3)}}`,
       resultLatex: `p_{\\max,2} = ${formatLatexNum(pMax2Mpa, 6)}\\text{ MPa}`,
     },
     t2: {
-      title: 'Torque na sapata autodesenergizante (T₂)',
+      title: 'Torque na sapata autodesenergizante (T_{2})',
       equationLatex:
         'T_2 = \\frac{\\mu \\cdot p_{\\max,2} \\cdot w \\cdot r^2 (\\cos\\theta_1 - \\cos\\theta_2)}{\\operatorname{sen}\\theta_a}',
       substitutionLatex: `T_2 = \\frac{${formatLatexNum(mu)} \\cdot ${formatLatexNum(pMax2Mpa, 6)} \\cdot ${formatLatexNum(wMm)} \\cdot ${formatLatexNum(rMm)}^2 (\\cos ${formatLatexNum(theta1Deg)}^\\circ - \\cos ${formatLatexNum(theta2Deg)}^\\circ)}{${formatLatexNum(sinThetaA, 4)} \\cdot 1000}`,
       resultLatex: `T_2 = ${formatLatexNum(t2Nm, 4)}\\text{ N}\\cdot\\text{m}`,
     },
     tTotal: {
-      title: 'Torque total de frenagem (T_total)',
+      title: 'Torque total de frenagem (T_{total})',
       equationLatex: 'T_{\\text{total}} = T_1 + T_2',
       substitutionLatex: `T_{\\text{total}} = ${formatLatexNum(t1Nm, 4)} + ${formatLatexNum(t2Nm, 4)}`,
       resultLatex: `T_{\\text{total}} = ${formatLatexNum(tTotalNm, 4)}\\text{ N}\\cdot\\text{m}`,

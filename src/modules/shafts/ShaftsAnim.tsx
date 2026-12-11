@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { AnimationControlState } from '../types';
 import type { ShaftParams, ShaftResult } from './calc';
 import { formatNumber } from '../../utils/format';
+import { SvgMathText } from '../../components/MathText';
 
 interface ShaftsAnimProps {
   params: ShaftParams;
@@ -137,7 +138,7 @@ export function ShaftsAnim({ params, result, animState }: ShaftsAnimProps) {
         textAnchor="middle"
         className="fill-[#b58300] dark:fill-[#f8e45c] text-[10px] font-semibold"
       >
-        Ombro crítico (Kf = {formatNumber(params.kf, { maxDecimals: 2 })})
+        <SvgMathText text={`Ombro crítico (K_{f} = ${formatNumber(params.kf, { maxDecimals: 2 })})`} />
       </text>
 
       {/* Fibra girante na seção crítica */}
@@ -167,7 +168,7 @@ export function ShaftsAnim({ params, result, animState }: ShaftsAnimProps) {
         textAnchor="middle"
         className="fill-[#e01b24] text-[10px] font-bold tabular-nums"
       >
-        Ma = {formatNumber(params.maNm, { maxDecimals: 0 })} N·m · Tm = {formatNumber(params.tmNm, { maxDecimals: 0 })} N·m
+        <SvgMathText text={`M_{a} = ${formatNumber(params.maNm, { maxDecimals: 0 })} N·m · T_{m} = ${formatNumber(params.tmNm, { maxDecimals: 0 })} N·m`} />
       </text>
 
       {/* Cota do diâmetro avaliado */}
@@ -195,9 +196,13 @@ export function ShaftsAnim({ params, result, animState }: ShaftsAnimProps) {
         fill={yieldSafe ? 'var(--adw-text)' : '#e01b24'}
         className="text-[11px] font-medium tabular-nums"
       >
-        {result.valid
-          ? `DE-Goodman: d = ${formatNumber(result.dGoodmanMm, { maxDecimals: 2 })} mm (n = ${formatNumber(result.nGoodman, { maxDecimals: 2 })}) · Escoamento ny = ${formatNumber(result.nYield, { maxDecimals: 2 })}`
-          : 'Parâmetros inválidos'}
+        <SvgMathText
+          text={
+            result.valid
+              ? `DE-Goodman: d = ${formatNumber(result.dGoodmanMm, { maxDecimals: 2 })} mm (n = ${formatNumber(result.nGoodman, { maxDecimals: 2 })}) · Escoamento n_{y} = ${formatNumber(result.nYield, { maxDecimals: 2 })}`
+              : 'Parâmetros inválidos'
+          }
+        />
       </text>
     </svg>
   );

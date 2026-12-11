@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { X } from 'lucide-react';
 import type { StepByStepInfo } from '../modules/types';
 import { KaTeXBlock } from './KaTeXBlock';
+import { MathText } from './MathText';
 
 interface StepByStepModalProps {
   step: StepByStepInfo | null;
@@ -38,7 +39,7 @@ export function StepByStepModal({ step, onClose }: StepByStepModalProps) {
               Passo a passo
             </p>
             <h2 id="step-modal-title" className="text-base font-semibold">
-              {step.title}
+              <MathText text={step.title} />
             </h2>
           </div>
           <button
@@ -75,7 +76,7 @@ export function StepByStepModal({ step, onClose }: StepByStepModalProps) {
 
           {step.notes && (
             <p className="text-xs leading-relaxed text-[var(--adw-text-muted)]">
-              {step.notes}
+              <MathText text={step.notes} />
             </p>
           )}
         </div>

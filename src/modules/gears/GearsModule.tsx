@@ -40,26 +40,26 @@ export function GearsModule({
         rows: [
           {
             id: 'd1-d2',
-            label: 'Diâmetros primitivos (d₁ / d₂)',
+            label: 'Diâmetros primitivos (d_{1} / d_{2})',
             value: `${formatNumber(result.d1Mm, { maxDecimals: 2 })} / ${formatNumber(result.d2Mm, { maxDecimals: 2 })}`,
             unit: 'mm',
             step: result.steps.d1,
           },
           {
             id: 'da1-da2',
-            label: 'Diâmetros externos / cabeça (da₁ / da₂)',
+            label: 'Diâmetros externos / cabeça (d_{a1} / d_{a2})',
             value: `${formatNumber(result.da1Mm, { maxDecimals: 2 })} / ${formatNumber(result.da2Mm, { maxDecimals: 2 })}`,
             unit: 'mm',
           },
           {
             id: 'df1-df2',
-            label: 'Diâmetros de raiz / pé (df₁ / df₂)',
+            label: 'Diâmetros de raiz / pé (d_{f1} / d_{f2})',
             value: `${formatNumber(result.df1Mm, { maxDecimals: 2 })} / ${formatNumber(result.df2Mm, { maxDecimals: 2 })}`,
             unit: 'mm',
           },
           {
             id: 'db1-db2',
-            label: 'Diâmetros de base (db₁ / db₂)',
+            label: 'Diâmetros de base (d_{b1} / d_{b2})',
             value: `${formatNumber(result.db1Mm, { maxDecimals: 2 })} / ${formatNumber(result.db2Mm, { maxDecimals: 2 })}`,
             unit: 'mm',
           },
@@ -78,12 +78,12 @@ export function GearsModule({
           },
           {
             id: 'ratio',
-            label: 'Relação de transmissão (i) e rotação n₂',
+            label: 'Relação de transmissão (i) e rotação n_{2}',
             value: `${formatNumber(result.ratioI, { maxDecimals: 3 })} : 1  (${formatNumber(result.n2Rpm, { maxDecimals: 1 })} rpm)`,
           },
           {
             id: 'contact-ratio',
-            label: 'Razão de contato (mp)',
+            label: 'Razão de contato (m_{p})',
             value: formatNumber(result.contactRatio, { maxDecimals: 3 }),
             status: result.contactRatio >= 1.2 ? 'success' : 'warning',
             step: result.steps.contactRatio,
@@ -103,38 +103,38 @@ export function GearsModule({
           },
           {
             id: 'wt',
-            label: 'Força tangencial (Wt)',
+            label: 'Força tangencial (W_{t})',
             value: formatNumber(result.wtN, { maxDecimals: 2 }),
             unit: 'N',
             step: result.steps.wt,
           },
           {
             id: 'wr',
-            label: 'Força radial (Wr)',
+            label: 'Força radial (W_{r})',
             value: formatNumber(result.wrN, { maxDecimals: 2 }),
             unit: 'N',
             step: result.steps.wt,
           },
           {
             id: 'kv',
-            label: 'Velocidade tangencial (v) / Fator dinâmico (Kv)',
-            value: `${formatNumber(result.vMs, { maxDecimals: 2 })} m/s · Kv = ${formatNumber(result.kv, { maxDecimals: 3 })}`,
+            label: 'Velocidade tangencial (v) / Fator dinâmico (K_{v})',
+            value: `${formatNumber(result.vMs, { maxDecimals: 2 })} m/s · K_{v} = ${formatNumber(result.kv, { maxDecimals: 3 })}`,
           },
           {
             id: 'lewis-y',
-            label: 'Fatores de forma de Lewis (Y₁ / Y₂)',
+            label: 'Fatores de forma de Lewis (Y_{1} / Y_{2})',
             value: `${formatNumber(result.y1, { maxDecimals: 4 })} / ${formatNumber(result.y2, { maxDecimals: 4 })}`,
           },
           {
             id: 'sigma',
-            label: 'Tensão de flexão no pinhão (σ₁)',
+            label: 'Tensão de flexão no pinhão (σ_{1})',
             value: formatNumber(result.sigma1Mpa, { maxDecimals: 2 }),
             unit: 'MPa',
             step: result.steps.sigma,
           },
           {
             id: 'n-safety',
-            label: 'Coeficiente de segurança à flexão (n = Sy/σ)',
+            label: 'Coeficiente de segurança à flexão (n = S_{y}/σ)',
             value: formatNumber(result.nSafety, { maxDecimals: 2 }),
             status: result.nSafety >= 1.5 ? 'success' : 'warning',
             step: result.steps.sigma,
@@ -161,7 +161,7 @@ export function GearsModule({
               onChange={(moduleMm) => onChange({ ...params, moduleMm })}
             />
             <SpinRow
-              label="Dentes do pinhão (z₁)"
+              label="Dentes do pinhão (z_{1})"
               value={params.z1}
               step={1}
               min={6}
@@ -172,7 +172,7 @@ export function GearsModule({
               }
             />
             <SpinRow
-              label="Dentes da coroa (z₂)"
+              label="Dentes da coroa (z_{2})"
               value={params.z2}
               step={1}
               min={6}
@@ -219,7 +219,7 @@ export function GearsModule({
               onChange={(powerKw) => onChange({ ...params, powerKw })}
             />
             <SpinRow
-              label="Rotação do pinhão (n₁)"
+              label="Rotação do pinhão (n_{1})"
               unit="rpm"
               value={params.n1Rpm}
               step={50}
@@ -244,7 +244,7 @@ export function GearsModule({
             {params.materialId === 'personalizado' && (
               <>
                 <SpinRow
-                  label="Resistência última (Sut)"
+                  label="Resistência última (S_{ut})"
                   unit="MPa"
                   value={params.customSutMpa}
                   step={10}
@@ -255,7 +255,7 @@ export function GearsModule({
                   }
                 />
                 <SpinRow
-                  label="Limite de escoamento (Sy)"
+                  label="Limite de escoamento (S_{y})"
                   unit="MPa"
                   value={params.customSyMpa}
                   step={10}

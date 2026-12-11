@@ -190,7 +190,7 @@ export function calculateGears(params: GearParams): GearResult {
       severity: 'error',
       title: 'Parâmetros inválidos para o par engrenado',
       description:
-        'Exige-se m > 0, z₁ e z₂ ≥ 6, largura F > 0, potência P > 0, rotação n₁ > 0 e Sy > 0.',
+        'Exige-se m > 0, z_{1} e z_{2} ≥ 6, largura F > 0, potência P > 0, rotação n_{1} > 0 e S_{y} > 0.',
     });
     return {
       valid: false,
@@ -265,7 +265,7 @@ export function calculateGears(params: GearParams): GearResult {
     warnings.push({
       id: 'gear-interference-20',
       severity: 'warning',
-      title: `Risco de interferência no pinhão (z₁ = ${z1} < 17 para φ = 20°)`,
+      title: `Risco de interferência no pinhão (z_{1} = ${z1} < 17 para φ = 20°)`,
       description:
         'Para dentes de altura completa e φ = 20°, o número mínimo de dentes sem interferência com cremalheira é 17.',
     });
@@ -273,9 +273,9 @@ export function calculateGears(params: GearParams): GearResult {
     warnings.push({
       id: 'gear-interference-145',
       severity: 'warning',
-      title: `Risco de interferência no pinhão (z₁ = ${z1} < 32 para φ = 14,5°)`,
+      title: `Risco de interferência no pinhão (z_{1} = ${z1} < 32 para φ = 14,5°)`,
       description:
-        'Para φ = 14,5°, recomenda-se z₁ ≥ 32 ou uso de φ = 20°.',
+        'Para φ = 14,5°, recomenda-se z_{1} ≥ 32 ou uso de φ = 20°.',
     });
   }
 
@@ -295,13 +295,13 @@ export function calculateGears(params: GearParams): GearResult {
       severity: 'warning',
       title: `Fator de segurança à flexão reduzido (n = ${formatNumber(nSafety, { maxDecimals: 2 })})`,
       description:
-        'Considere aumentar a largura F, o módulo m ou selecionar um aço de maior limite de escoamento Sy.',
+        'Considere aumentar a largura F, o módulo m ou selecionar um aço de maior limite de escoamento S_{y}.',
     });
   }
 
   const steps: Record<string, StepByStepInfo> = {
     d1: {
-      title: 'Diâmetros primitivos (d₁ e d₂)',
+      title: 'Diâmetros primitivos (d_{1} e d_{2})',
       equationLatex: 'd_1 = m \\cdot z_1, \\qquad d_2 = m \\cdot z_2',
       substitutionLatex: `d_1 = ${formatLatexNum(m)} \\cdot ${z1}, \\qquad d_2 = ${formatLatexNum(m)} \\cdot ${z2}`,
       resultLatex: `d_1 = ${formatLatexNum(d1Mm, 2)}\\text{ mm}, \\quad d_2 = ${formatLatexNum(d2Mm, 2)}\\text{ mm}`,
@@ -313,20 +313,20 @@ export function calculateGears(params: GearParams): GearResult {
       resultLatex: `a = ${formatLatexNum(centerDistMm, 2)}\\text{ mm}`,
     },
     contactRatio: {
-      title: 'Razão de contato (mp)',
+      title: 'Razão de contato (m_{p})',
       equationLatex:
         'm_p = \\frac{\\sqrt{r_{a1}^2 - r_{b1}^2} + \\sqrt{r_{a2}^2 - r_{b2}^2} - a\\operatorname{sen}\\varphi}{\\pi\\,m\\cos\\varphi}',
       substitutionLatex: `m_p = \\frac{\\sqrt{${formatLatexNum(ra1, 2)}^2 - ${formatLatexNum(rb1, 2)}^2} + \\sqrt{${formatLatexNum(ra2, 2)}^2 - ${formatLatexNum(rb2, 2)}^2} - ${formatLatexNum(centerDistMm, 2)}\\operatorname{sen}${phiDeg}^\\circ}{${formatLatexNum(pb, 3)}}`,
       resultLatex: `m_p = ${formatLatexNum(contactRatio, 4)}`,
     },
     torque: {
-      title: 'Torque no pinhão (T₁)',
+      title: 'Torque no pinhão (T_{1})',
       equationLatex: 'T = \\frac{P \\cdot 9549}{n_1}',
       substitutionLatex: `T = \\frac{${formatLatexNum(P)} \\cdot 9549}{${formatLatexNum(n1, 0)}}`,
       resultLatex: `T = ${formatLatexNum(torqueNm, 3)}\\text{ N}\\cdot\\text{m}`,
     },
     wt: {
-      title: 'Força tangencial (Wt) e radial (Wr)',
+      title: 'Força tangencial (W_{t}) e radial (W_{r})',
       equationLatex:
         'W_t = \\frac{2\\,T}{d_1}, \\qquad W_r = W_t \\cdot \\tan\\varphi',
       substitutionLatex: `W_t = \\frac{2 \\cdot ${formatLatexNum(torqueNm, 3)} \\cdot 1000}{${formatLatexNum(d1Mm, 2)}}, \\qquad W_r = ${formatLatexNum(wtN, 2)} \\cdot \\tan(${phiDeg}^\\circ)`,

@@ -44,14 +44,14 @@ export function BearingsModule({
           },
           {
             id: 'l10-rev',
-            label: 'Vida nominal L₁₀ (90% confiabilidade)',
+            label: 'Vida nominal L_{10} (90% confiabilidade)',
             value: formatNumber(result.l10RevM, { maxDecimals: 2 }),
-            unit: '×10⁶ rev',
+            unit: '×10^{6} rev',
             step: result.steps.l10,
           },
           {
             id: 'l10-h',
-            label: 'Vida nominal em horas (L₁₀ₕ)',
+            label: 'Vida nominal em horas (L_{10h})',
             value: formatNumber(result.l10Hours, { maxDecimals: 0 }),
             unit: 'h',
             step: result.steps.l10,
@@ -64,13 +64,13 @@ export function BearingsModule({
         rows: [
           {
             id: 'a1',
-            label: `Fator de confiabilidade a₁ (R = ${formatNumber(params.reliabilityPct, { maxDecimals: 1 })}%)`,
+            label: `Fator de confiabilidade a_{1} (R = ${formatNumber(params.reliabilityPct, { maxDecimals: 1 })}%)`,
             value: formatNumber(result.a1Reliability, { maxDecimals: 3 }),
             step: result.steps.a1,
           },
           {
             id: 'lna',
-            label: 'Vida ajustada à confiabilidade (Lₙₐ)',
+            label: 'Vida ajustada à confiabilidade (L_{na})',
             value: formatNumber(result.lnaHours, { maxDecimals: 0 }),
             unit: 'h',
             status: result.lnaHours >= params.desiredHours ? 'success' : 'warning',
@@ -78,14 +78,14 @@ export function BearingsModule({
           },
           {
             id: 'c-req',
-            label: 'Capacidade dinâmica requerida (C_req)',
+            label: 'Capacidade dinâmica requerida (C_{req})',
             value: formatNumber(result.cReqKn, { maxDecimals: 2 }),
             unit: 'kN',
             step: result.steps.cReq,
           },
           {
             id: 'c-ratio',
-            label: 'Reserva de capacidade (C_cat / C_req)',
+            label: 'Reserva de capacidade (C_{cat} / C_{req})',
             value: formatNumber(result.capacityRatio, { maxDecimals: 2 }),
             status: result.capacityRatio >= 1 ? 'success' : 'error',
           },
@@ -129,7 +129,7 @@ export function BearingsModule({
               onChange={(rpm) => onChange({ ...params, rpm })}
             />
             <SpinRow
-              label="Vida desejada (Ld)"
+              label="Vida desejada (L_{d})"
               unit="h"
               value={params.desiredHours}
               step={1000}
@@ -153,7 +153,7 @@ export function BearingsModule({
 
           <PreferencesGroup title="Carregamentos e fatores ISO/ABMA">
             <SpinRow
-              label="Carga radial (Fr)"
+              label="Carga radial (F_{r})"
               unit="kN"
               value={params.frKn}
               step={0.5}
@@ -162,7 +162,7 @@ export function BearingsModule({
               onChange={(frKn) => onChange({ ...params, frKn })}
             />
             <SpinRow
-              label="Carga axial (Fa)"
+              label="Carga axial (F_{a})"
               unit="kN"
               value={params.faKn}
               step={0.2}
@@ -201,7 +201,7 @@ export function BearingsModule({
               onChange={(factorY) => onChange({ ...params, factorY })}
             />
             <SpinRow
-              label="Fator de aplicação (Ka)"
+              label="Fator de aplicação (K_{a})"
               value={params.appFactorKa}
               step={0.1}
               min={1}

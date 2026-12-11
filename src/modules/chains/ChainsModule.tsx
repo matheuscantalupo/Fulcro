@@ -39,14 +39,14 @@ export function ChainsModule({
         rows: [
           {
             id: 'd1-d2',
-            label: 'Diâmetros primitivos (D₁ / D₂)',
+            label: 'Diâmetros primitivos (D_{1} / D_{2})',
             value: `${formatNumber(result.d1Mm, { maxDecimals: 2 })} / ${formatNumber(result.d2Mm, { maxDecimals: 2 })}`,
             unit: 'mm',
             step: result.steps.diameters,
           },
           {
             id: 'ratio',
-            label: 'Relação de transmissão (i) e rotação n₂',
+            label: 'Relação de transmissão (i) e rotação n_{2}',
             value: `${formatNumber(result.ratioI, { maxDecimals: 3 })} : 1 (${formatNumber(result.n2Rpm, { maxDecimals: 1 })} rpm)`,
           },
           {
@@ -58,7 +58,7 @@ export function ChainsModule({
           },
           {
             id: 'c-adj',
-            label: 'Distância entre centros ajustada (C_aj)',
+            label: 'Distância entre centros ajustada (C_{aj})',
             value: formatNumber(result.cAdjustedMm, { maxDecimals: 2 }),
             unit: 'mm',
             step: result.steps.cAdj,
@@ -79,14 +79,14 @@ export function ChainsModule({
         rows: [
           {
             id: 'pd',
-            label: 'Potência de projeto (Pd = P · Ks)',
+            label: 'Potência de projeto (P_{d} = P · K_{s})',
             value: formatNumber(result.pdKw, { maxDecimals: 3 }),
             unit: 'kW',
             step: result.steps.power,
           },
           {
             id: 'h1',
-            label: 'Potência nominal 1 carreira (H₁)',
+            label: 'Potência nominal 1 carreira (H_{1})',
             value: formatNumber(result.h1Kw, { maxDecimals: 3 }),
             unit: `kW (${formatNumber(result.h1Hp, { maxDecimals: 2 })} hp)`,
             step: result.steps.power,
@@ -101,10 +101,10 @@ export function ChainsModule({
           },
           {
             id: 'status-check',
-            label: 'Verificação H ≥ Pd',
+            label: 'Verificação H ≥ P_{d}',
             value: result.approved
-              ? 'Aprovada (H ≥ Pd)'
-              : 'Insuficiente (H < Pd)',
+              ? 'Aprovada (H ≥ P_{d})'
+              : 'Insuficiente (H < P_{d})',
             status: result.approved ? 'success' : 'warning',
           },
         ],
@@ -131,8 +131,8 @@ export function ChainsModule({
               }
             />
             <SpinRow
-              label="Dentes da roda motora (z₁)"
-              subtitle="Recomendado: z₁ ≥ 17"
+              label="Dentes da roda motora (z_{1})"
+              subtitle="Recomendado: z_{1} ≥ 17"
               value={params.z1}
               step={1}
               min={6}
@@ -143,8 +143,8 @@ export function ChainsModule({
               }
             />
             <SpinRow
-              label="Dentes da roda movida (z₂)"
-              subtitle="Recomendado: z₂ ≤ 120"
+              label="Dentes da roda movida (z_{2})"
+              subtitle="Recomendado: z_{2} ≤ 120"
               value={params.z2}
               step={1}
               min={6}
@@ -194,7 +194,7 @@ export function ChainsModule({
               onChange={(powerKw) => onChange({ ...params, powerKw })}
             />
             <SpinRow
-              label="Rotação da roda motora (n₁)"
+              label="Rotação da roda motora (n_{1})"
               unit="rpm"
               value={params.n1Rpm}
               step={50}
@@ -203,7 +203,7 @@ export function ChainsModule({
               onChange={(n1Rpm) => onChange({ ...params, n1Rpm })}
             />
             <SelectRow
-              label="Fator de serviço (Ks)"
+              label="Fator de serviço (K_{s})"
               value={String(params.serviceFactorKs)}
               options={[
                 { value: '1', label: '1,0 — Carga uniforme' },

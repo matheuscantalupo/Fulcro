@@ -305,8 +305,8 @@ export const MODULE_REGISTRY: RegisteredModule[] = [
   },
   {
     id: 'bearings',
-    name: 'Rolamentos (Vida L10)',
-    shortName: 'Rolamentos (L10)',
+    name: 'Rolamentos (Vida L_{10})',
+    shortName: 'Rolamentos (L_{10})',
     category: 'Apoios e Eixos',
     icon: Orbit,
     defaultParams: BEARINGS_DEFAULT_PARAMS,

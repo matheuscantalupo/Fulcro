@@ -12,6 +12,7 @@ import {
   XCircle,
 } from 'lucide-react';
 import { APP_DISCLAIMER } from '../config/app';
+import { MathText, stripMathMarkup } from './MathText';
 import type {
   AnimationControlState,
   ResultGroupData,
@@ -32,10 +33,12 @@ export function PreferencesGroup({
     <section className="space-y-2">
       <div className="px-1">
         <h3 className="text-sm font-semibold text-[var(--adw-text)]">
-          {title}
+          <MathText text={title} />
         </h3>
         {description && (
-          <p className="text-xs text-[var(--adw-text-muted)]">{description}</p>
+          <p className="text-xs text-[var(--adw-text-muted)]">
+            <MathText text={description} />
+          </p>
         )}
       </div>
       <div className="divide-y divide-[var(--adw-border-subtle)] overflow-hidden rounded-[12px] border border-[var(--adw-border)] bg-[var(--adw-card-bg)]">
@@ -109,11 +112,11 @@ export function SpinRow({
     <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-2.5">
       <label htmlFor={inputId} className="min-w-0 flex-1 cursor-pointer">
         <span className="block text-sm font-medium text-[var(--adw-text)]">
-          {label}
+          <MathText text={label} />
         </span>
         {subtitle && (
           <span className="block text-xs text-[var(--adw-text-muted)]">
-            {subtitle}
+            <MathText text={subtitle} />
           </span>
         )}
       </label>
@@ -123,7 +126,7 @@ export function SpinRow({
           <button
             type="button"
             onClick={() => handleStep(-step)}
-            aria-label={`Diminuir ${label}`}
+            aria-label={`Diminuir ${stripMathMarkup(label)}`}
             className="flex h-8 w-8 items-center justify-center text-[var(--adw-text-muted)] transition-colors hover:bg-[var(--adw-control-hover)] hover:text-[var(--adw-text)] focus-visible:outline-2 focus-visible:outline-[var(--adw-accent)]"
           >
             <Minus className="h-3.5 w-3.5" strokeWidth={1.75} />
@@ -161,14 +164,14 @@ export function SpinRow({
           <button
             type="button"
             onClick={() => handleStep(step)}
-            aria-label={`Aumentar ${label}`}
+            aria-label={`Aumentar ${stripMathMarkup(label)}`}
             className="flex h-8 w-8 items-center justify-center text-[var(--adw-text-muted)] transition-colors hover:bg-[var(--adw-control-hover)] hover:text-[var(--adw-text)] focus-visible:outline-2 focus-visible:outline-[var(--adw-accent)]"
           >
             <Plus className="h-3.5 w-3.5" strokeWidth={1.75} />
           </button>
         </div>
         <span className="w-11 shrink-0 text-xs font-medium text-[var(--adw-text-muted)]">
-          {unit ?? ''}
+          {unit ? <MathText text={unit} /> : ''}
         </span>
       </div>
     </div>
@@ -195,11 +198,11 @@ export function SelectRow<T extends string>({
     <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-2.5">
       <label htmlFor={selectId} className="min-w-0 flex-1 cursor-pointer">
         <span className="block text-sm font-medium text-[var(--adw-text)]">
-          {label}
+          <MathText text={label} />
         </span>
         {subtitle && (
           <span className="block text-xs text-[var(--adw-text-muted)]">
-            {subtitle}
+            <MathText text={subtitle} />
           </span>
         )}
       </label>
@@ -211,7 +214,7 @@ export function SelectRow<T extends string>({
       >
         {options.map((opt) => (
           <option key={opt.value} value={opt.value}>
-            {opt.label}
+            {stripMathMarkup(opt.label)}
           </option>
         ))}
       </select>
@@ -237,11 +240,11 @@ export function SwitchRow({
     <div className="flex items-center justify-between gap-3 px-4 py-2.5">
       <label htmlFor={switchId} className="min-w-0 flex-1 cursor-pointer">
         <span className="block text-sm font-medium text-[var(--adw-text)]">
-          {label}
+          <MathText text={label} />
         </span>
         {subtitle && (
           <span className="block text-xs text-[var(--adw-text-muted)]">
-            {subtitle}
+            <MathText text={subtitle} />
           </span>
         )}
       </label>
@@ -280,10 +283,12 @@ export function SegmentedRow<T extends string>({
 }) {
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-2.5">
-      <span className="text-sm font-medium text-[var(--adw-text)]">{label}</span>
+      <span className="text-sm font-medium text-[var(--adw-text)]">
+        <MathText text={label} />
+      </span>
       <div
         role="group"
-        aria-label={label}
+        aria-label={stripMathMarkup(label)}
         className="inline-flex rounded-[6px] border border-[var(--adw-border)] bg-[var(--adw-window-bg)] p-0.5"
       >
         {options.map((opt) => {
@@ -299,7 +304,7 @@ export function SegmentedRow<T extends string>({
                   : 'text-[var(--adw-text-muted)] hover:text-[var(--adw-text)]'
               }`}
             >
-              {opt.label}
+              <MathText text={opt.label} />
             </button>
           );
         })}
@@ -334,9 +339,13 @@ export function ValidationBanners({
           >
             <Icon className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={1.75} />
             <div className="min-w-0 flex-1">
-              <p className="font-semibold leading-snug">{msg.title}</p>
+              <p className="font-semibold leading-snug">
+                <MathText text={msg.title} />
+              </p>
               {msg.description && (
-                <p className="mt-0.5 text-xs opacity-90">{msg.description}</p>
+                <p className="mt-0.5 text-xs opacity-90">
+                  <MathText text={msg.description} />
+                </p>
               )}
             </div>
           </div>
@@ -358,7 +367,7 @@ export function ResultGroups({
       {groups.map((group) => (
         <section key={group.id} className="space-y-2">
           <h3 className="px-1 text-sm font-semibold text-[var(--adw-text)]">
-            {group.title}
+            <MathText text={group.title} />
           </h3>
           <div className="divide-y divide-[var(--adw-border-subtle)] overflow-hidden rounded-[12px] border border-[var(--adw-border)] bg-[var(--adw-card-bg)]">
             {group.rows.map((row) => {
@@ -377,7 +386,7 @@ export function ResultGroups({
                   className="flex items-center justify-between gap-3 px-4 py-2.5"
                 >
                   <span className="min-w-0 flex-1 text-sm text-[var(--adw-text-muted)]">
-                    {row.label}
+                    <MathText text={row.label} />
                   </span>
 
                   <div className="flex shrink-0 items-center gap-2">
@@ -390,10 +399,10 @@ export function ResultGroups({
                           strokeWidth={2}
                         />
                       )}
-                      {row.value}
+                      <MathText text={row.value} />
                       {row.unit && (
                         <span className="ml-1 font-normal text-[var(--adw-text-muted)]">
-                          {row.unit}
+                          <MathText text={row.unit} />
                         </span>
                       )}
                     </span>
@@ -402,7 +411,7 @@ export function ResultGroups({
                       <button
                         type="button"
                         onClick={() => onOpenStep(row.step!)}
-                        aria-label={`Passo a passo: ${row.label}`}
+                        aria-label={`Passo a passo: ${stripMathMarkup(row.label)}`}
                         title="Ver passo a passo em KaTeX"
                         className="flex h-7 w-7 items-center justify-center rounded-[6px] text-[var(--adw-text-muted)] transition-colors hover:bg-[var(--adw-accent-soft)] hover:text-[var(--adw-accent)] focus-visible:outline-2 focus-visible:outline-[var(--adw-accent)]"
                       >
@@ -442,10 +451,12 @@ export function AnimationCardShell({
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--adw-border-subtle)] px-4 py-2.5">
         <div className="min-w-0">
           <h3 className="text-sm font-semibold text-[var(--adw-text)]">
-            {title}
+            <MathText text={title} />
           </h3>
           {subtitle && (
-            <p className="text-xs text-[var(--adw-text-muted)]">{subtitle}</p>
+            <p className="text-xs text-[var(--adw-text-muted)]">
+              <MathText text={subtitle} />
+            </p>
           )}
         </div>
 

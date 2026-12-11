@@ -47,20 +47,20 @@ export function ExtensionSpringsModule({
           },
           {
             id: 'k-nmm',
-            label: "Constante elástica (k) com espiras equiv. Na'",
+            label: "Constante elástica (k) com espiras equiv. N_{a}'",
             value: formatNumber(result.kNmm, { maxDecimals: 3 }),
             unit: 'N/mm',
             step: result.steps.k,
           },
           {
             id: 'fi-preload',
-            label: 'Tensão inicial (τi) e força de pré-tensão (Fi)',
+            label: 'Tensão inicial (τ_{i}) e força de pré-tensão (F_{i})',
             value: `${formatNumber(result.tauIniMpa, { maxDecimals: 1 })} MPa · ${formatNumber(result.fiN, { maxDecimals: 1 })} N`,
             step: result.steps.fi,
           },
           {
             id: 'lengths',
-            label: 'Comprimento livre (L₀) / Deflexão máxima (y_máx)',
+            label: 'Comprimento livre (L_{0}) / Deflexão máxima (y_{máx})',
             value: `${formatNumber(result.freeLengthMm, { maxDecimals: 1 })} mm · ${formatNumber(result.yMaxMm, { maxDecimals: 2 })} mm`,
           },
         ],
@@ -71,21 +71,21 @@ export function ExtensionSpringsModule({
         rows: [
           {
             id: 'tau-body',
-            label: 'Cisalhamento no corpo (τ_corpo) / n_corpo',
+            label: 'Cisalhamento no corpo (τ_{corpo}) / n_{corpo}',
             value: `${formatNumber(result.tauBodyMpa, { maxDecimals: 1 })} MPa · n = ${formatNumber(result.nBody, { maxDecimals: 2 })}`,
             status: result.nBody >= 1.2 ? 'success' : 'warning',
             step: result.steps.bodyStress,
           },
           {
             id: 'sigma-hook-a',
-            label: 'Flexão no gancho — Seção A (σA) / nA',
+            label: 'Flexão no gancho — Seção A (σ_{A}) / n_{A}',
             value: `${formatNumber(result.sigmaHookAMpa, { maxDecimals: 1 })} MPa · n = ${formatNumber(result.nHookBending, { maxDecimals: 2 })}`,
             status: result.nHookBending >= 1.2 ? 'success' : 'warning',
             step: result.steps.hookStress,
           },
           {
             id: 'tau-hook-b',
-            label: 'Torção no gancho — Seção B (τB) / nB',
+            label: 'Torção no gancho — Seção B (τ_{B}) / n_{B}',
             value: `${formatNumber(result.tauHookBMpa, { maxDecimals: 1 })} MPa · n = ${formatNumber(result.nHookTorsion, { maxDecimals: 2 })}`,
             status: result.nHookTorsion >= 1.2 ? 'success' : 'warning',
           },
@@ -129,7 +129,7 @@ export function ExtensionSpringsModule({
               onChange={(cIndex) => onChange({ ...params, cIndex })}
             />
             <SpinRow
-              label="Espiras ativas no corpo (Na)"
+              label="Espiras ativas no corpo (N_{a})"
               value={params.naCoils}
               step={1}
               min={2}
@@ -138,7 +138,7 @@ export function ExtensionSpringsModule({
               onChange={(naCoils) => onChange({ ...params, naCoils })}
             />
             <SpinRow
-              label="Raio da dobra do gancho (r₂)"
+              label="Raio da dobra do gancho (r_{2})"
               unit="mm"
               value={params.hookEndRadiusR2Mm}
               step={0.5}
@@ -152,7 +152,7 @@ export function ExtensionSpringsModule({
 
           <PreferencesGroup title="Cargas e tensão inicial de enrolamento">
             <SpinRow
-              label="Força mínima de operação (F_mín)"
+              label="Força mínima de operação (F_{mín})"
               unit="N"
               value={params.fMinN}
               step={5}
@@ -161,7 +161,7 @@ export function ExtensionSpringsModule({
               onChange={(fMinN) => onChange({ ...params, fMinN })}
             />
             <SpinRow
-              label="Força máxima de operação (F_máx)"
+              label="Força máxima de operação (F_{máx})"
               unit="N"
               value={params.fMaxN}
               step={5}
@@ -171,7 +171,7 @@ export function ExtensionSpringsModule({
             />
             <SwitchRow
               label="Tensão inicial preferencial automática"
-              subtitle="τi = 231 / exp(0,105·C) MPa (Shigley)"
+              subtitle="τ_{i} = 231 / exp(0,105·C) MPa (Shigley)"
               checked={params.autoInitialStress}
               onChange={(autoInitialStress) =>
                 onChange({ ...params, autoInitialStress })
@@ -179,7 +179,7 @@ export function ExtensionSpringsModule({
             />
             {!params.autoInitialStress && (
               <SpinRow
-                label="Tensão inicial informada (τi)"
+                label="Tensão inicial informada (τ_{i})"
                 unit="MPa"
                 value={params.customTauIniMpa}
                 step={10}
@@ -198,7 +198,7 @@ export function ExtensionSpringsModule({
 
           <AnimationCardShell
             title="Mola Helicoidal de Tração"
-            subtitle={`D = ${result.valid ? formatNumber(result.dMeanMm, { maxDecimals: 1 }) : '—'} mm · Na = ${formatNumber(params.naCoils, { maxDecimals: 1 })}`}
+            subtitle={`D = ${result.valid ? formatNumber(result.dMeanMm, { maxDecimals: 1 }) : '—'} mm · N_{a} = ${formatNumber(params.naCoils, { maxDecimals: 1 })}`}
             animState={animState}
             onAnimStateChange={onAnimStateChange}
           >

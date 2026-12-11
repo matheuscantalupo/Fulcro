@@ -78,7 +78,7 @@ export function calculateExtensionSpring(
       id: 'ext-spring-invalid',
       severity: 'error',
       title: 'Parâmetros inválidos para a mola de tração',
-      description: 'Exige-se C > 2, Na ≥ 1, F_máx > F_mín ≥ 0 e raio r₂ > d/2.',
+      description: 'Exige-se C > 2, N_{a} ≥ 1, F_{máx} > F_{mín} ≥ 0 e raio r_{2} > d/2.',
     });
     return {
       valid: false,
@@ -148,8 +148,8 @@ export function calculateExtensionSpring(
     warnings.push({
       id: 'ext-spring-fi',
       severity: 'info',
-      title: `F_mín (${formatNumber(fMinN, { maxDecimals: 1 })} N) menor que a pré-tensão inicial Fi (${formatNumber(fiN, { maxDecimals: 1 })} N)`,
-      description: 'A mola só começa a abrir quando a força aplicada supera Fi.',
+      title: `F_{mín} (${formatNumber(fMinN, { maxDecimals: 1 })} N) menor que a pré-tensão inicial F_{i} (${formatNumber(fiN, { maxDecimals: 1 })} N)`,
+      description: 'A mola só começa a abrir quando a força aplicada supera F_{i}.',
     });
   }
   if (Math.min(nBody, nHookBending, nHookTorsion) < 1.2) {
@@ -170,20 +170,20 @@ export function calculateExtensionSpring(
       resultLatex: `k = ${formatLatexNum(kNmm, 3)}\\text{ N/mm}`,
     },
     fi: {
-      title: 'Tensão inicial (τi) e força de pré-tensão (Fi)',
+      title: 'Tensão inicial (τ_{i}) e força de pré-tensão (F_{i})',
       equationLatex:
         '\\tau_i = \\frac{231}{e^{0{,}105\\,C}},\\quad F_i = \\frac{\\pi d^3 \\tau_i}{8 D}',
       substitutionLatex: `\\tau_i = ${formatLatexNum(tauIniMpa, 1)}\\text{ MPa},\\quad F_i = \\frac{\\pi\\cdot${formatLatexNum(dMm)}^3\\cdot${formatLatexNum(tauIniMpa, 1)}}{8\\cdot${formatLatexNum(dMeanMm)}}`,
       resultLatex: `F_i = ${formatLatexNum(fiN, 2)}\\text{ N}`,
     },
     bodyStress: {
-      title: 'Tensão cisalhante no corpo (τ_corpo)',
+      title: 'Tensão cisalhante no corpo (τ_{corpo})',
       equationLatex: '\\tau_{\\text{corpo}} = K_B \\frac{8 F_{\\max} D}{\\pi d^3}',
       substitutionLatex: `\\tau_{\\text{corpo}} = ${formatLatexNum(kbWahl, 3)}\\frac{8\\cdot${formatLatexNum(fMaxN, 1)}\\cdot${formatLatexNum(dMeanMm)}}{\\pi\\cdot${formatLatexNum(dMm)}^3}`,
       resultLatex: `\\tau_{\\text{corpo}} = ${formatLatexNum(tauBodyMpa, 2)}\\text{ MPa}\\; (n = ${formatLatexNum(nBody, 2)})`,
     },
     hookStress: {
-      title: 'Tensão de flexão no gancho — Seção A (σA)',
+      title: 'Tensão de flexão no gancho — Seção A (σ_{A})',
       equationLatex:
         '\\sigma_A = F_{\\max}\\left(K_A \\frac{16 D}{\\pi d^3} + \\frac{4}{\\pi d^2}\\right),\\quad K_A = \\frac{4C^2 - C - 1}{4C(C-1)}',
       substitutionLatex: `K_A = ${formatLatexNum(kA, 3)},\\quad F_{\\max} = ${formatLatexNum(fMaxN, 1)}\\text{ N}`,

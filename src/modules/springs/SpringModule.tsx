@@ -67,49 +67,49 @@ export function SpringModule({
           rows: [
             {
               id: 'fa-fm',
-              label: 'Força alternada (Fa) / média (Fm)',
+              label: 'Força alternada (F_{a}) / média (F_{m})',
               value: `${formatNumber(r.faN, { maxDecimals: 2 })} / ${formatNumber(r.fmN, { maxDecimals: 2 })}`,
               unit: 'N',
               step: r.steps.faFm,
             },
             {
               id: 'tau-a',
-              label: 'Tensão cisalhante alternada (τa)',
+              label: 'Tensão cisalhante alternada (τ_{a})',
               value: formatNumber(r.tauAMpa, { maxDecimals: 2 }),
               unit: 'MPa',
               step: r.steps.tauA,
             },
             {
               id: 'tau-m',
-              label: 'Tensão cisalhante média (τm)',
+              label: 'Tensão cisalhante média (τ_{m})',
               value: formatNumber(r.tauMMpa, { maxDecimals: 2 }),
               unit: 'MPa',
               step: r.steps.tauM,
             },
             {
               id: 'ssu',
-              label: 'Resistência última em torção (Ssu)',
+              label: 'Resistência última em torção (S_{su})',
               value: formatNumber(r.ssuMpa, { maxDecimals: 2 }),
               unit: 'MPa',
               step: r.steps.ssu,
             },
             {
               id: 'sse',
-              label: 'Limite de fadiga em torção (Sse)',
+              label: 'Limite de fadiga em torção (S_{se})',
               value: formatNumber(r.sseMpa, { maxDecimals: 2 }),
               unit: 'MPa',
               step: r.steps.sse,
             },
             {
               id: 'nf',
-              label: 'Segurança à fadiga (nf)',
+              label: 'Segurança à fadiga (n_{f})',
               value: formatNumber(r.nf, { maxDecimals: 3 }),
               status: r.nf >= 1.5 ? 'success' : r.nf >= 1 ? 'warning' : 'error',
               step: r.steps.nf,
             },
             {
               id: 'ny',
-              label: 'Segurança ao escoamento cíclico (ny)',
+              label: 'Segurança ao escoamento cíclico (n_{y})',
               value: formatNumber(r.ny, { maxDecimals: 3 }),
               status: r.ny >= 1.2 ? 'success' : r.ny >= 1 ? 'warning' : 'error',
               step: r.steps.ny,
@@ -122,14 +122,14 @@ export function SpringModule({
           rows: [
             {
               id: 'fn',
-              label: 'Frequência natural fundamental (fn)',
+              label: 'Frequência natural fundamental (f_{n})',
               value: formatNumber(r.naturalFreqHz, { maxDecimals: 1 }),
               unit: 'Hz',
               step: r.steps.fn,
             },
             {
               id: 'surge-ratio',
-              label: 'Razão fn / f_operação',
+              label: 'Razão f_{n} / f_{operação}',
               value: Number.isFinite(r.surgeRatio)
                 ? formatNumber(r.surgeRatio, { maxDecimals: 1 })
                 : '∞',
@@ -138,14 +138,14 @@ export function SpringModule({
             },
             {
               id: 'na-dyn',
-              label: 'Espiras ativas (Na adotado) / k',
+              label: 'Espiras ativas (N_{a} adotado) / k',
               value: `${formatNumber(r.base.naAdopted, { maxDecimals: 2 })} · ${formatNumber(r.base.kNmm, { maxDecimals: 2 })}`,
               unit: 'N/mm',
               step: r.base.steps.na,
             },
             {
               id: 'l0-dyn',
-              label: 'Comprimento livre (L₀) / limite flambagem',
+              label: 'Comprimento livre (L_{0}) / limite flambagem',
               value: `${formatNumber(r.base.l0Mm, { maxDecimals: 2 })} / ${formatNumber(r.base.bucklingLimitMm, { maxDecimals: 2 })}`,
               unit: 'mm',
               status: r.base.bucklingSafe ? 'success' : 'warning',
@@ -178,7 +178,7 @@ export function SpringModule({
           },
           {
             id: 'fs',
-            label: 'Força no fechamento sólido (Fs)',
+            label: 'Força no fechamento sólido (F_{s})',
             value: formatNumber(result.fsN, { maxDecimals: 3 }),
             unit: 'N',
             step: result.steps.fs,
@@ -186,28 +186,28 @@ export function SpringModule({
           {
             id: 'factor',
             label: params.setRemoval
-              ? 'Fator de cisalhamento (Ks)'
-              : 'Fator de Wahl (Kw)',
+              ? 'Fator de cisalhamento (K_{s})'
+              : 'Fator de Wahl (K_{w})',
             value: formatNumber(result.factorUsed, { maxDecimals: 5 }),
             step: result.steps.factor,
           },
           {
             id: 'taus',
-            label: 'Tensão cisalhante sólida (τs)',
+            label: 'Tensão cisalhante sólida (τ_{s})',
             value: formatNumber(result.tauSolidMpa, { maxDecimals: 3 }),
             unit: 'MPa',
             step: result.steps.tauSolid,
           },
           {
             id: 'sut',
-            label: 'Resistência última à tração (Sut)',
+            label: 'Resistência última à tração (S_{ut})',
             value: formatNumber(result.sutMpa, { maxDecimals: 2 }),
             unit: 'MPa',
             step: result.steps.sut,
           },
           {
             id: 'ssy',
-            label: 'Escoamento por torção (Ssy)',
+            label: 'Escoamento por torção (S_{sy})',
             value: formatNumber(result.ssyMpa, { maxDecimals: 2 }),
             unit: 'MPa',
             step: result.steps.ssy,
@@ -227,7 +227,7 @@ export function SpringModule({
         rows: [
           {
             id: 'na',
-            label: 'Espiras ativas (Na adotado)',
+            label: 'Espiras ativas (N_{a} adotado)',
             value: formatNumber(result.naAdopted, { maxDecimals: 2 }),
             unit: `(calc. ${formatNumber(result.naCalc, { maxDecimals: 3 })})`,
             status:
@@ -238,26 +238,26 @@ export function SpringModule({
           },
           {
             id: 'nt',
-            label: 'Espiras totais (Nt)',
+            label: 'Espiras totais (N_{t})',
             value: formatNumber(result.nt, { maxDecimals: 2 }),
             unit: 'espiras',
           },
           {
             id: 'ls',
-            label: 'Comprimento sólido (Ls)',
+            label: 'Comprimento sólido (L_{s})',
             value: formatNumber(result.lsMm, { maxDecimals: 2 }),
             unit: 'mm',
             step: result.steps.ls,
           },
           {
             id: 'yini',
-            label: 'Deflexão inicial (y_ini)',
+            label: 'Deflexão inicial (y_{ini})',
             value: formatNumber(result.yIniMm, { maxDecimals: 2 }),
             unit: 'mm',
           },
           {
             id: 'l0',
-            label: 'Comprimento livre (L₀)',
+            label: 'Comprimento livre (L_{0})',
             value: formatNumber(result.l0Mm, { maxDecimals: 2 }),
             unit: 'mm',
             step: result.steps.l0,
@@ -321,7 +321,7 @@ export function SpringModule({
         <div className="space-y-4 xl:col-span-5">
           <PreferencesGroup title="Cargas e percurso">
             <SpinRow
-              label="Força máxima (F_máx)"
+              label="Força máxima (F_{máx})"
               unit="N"
               value={params.fMaxN}
               step={10}
@@ -330,7 +330,7 @@ export function SpringModule({
               onChange={(fMaxN) => onChange({ ...params, fMaxN })}
             />
             <SpinRow
-              label="Força mínima (F_mín)"
+              label="Força mínima (F_{mín})"
               unit="N"
               value={params.fMinN}
               step={5}
@@ -365,13 +365,13 @@ export function SpringModule({
               />
               <SwitchRow
                 label="Jateamento (shot-peening)"
-                subtitle="Eleva limite de Zimmerli (Ssa = 398 MPa)"
+                subtitle="Eleva limite de Zimmerli (S_{sa} = 398 MPa)"
                 checked={Boolean(params.shotPeened)}
                 onChange={(shotPeened) => onChange({ ...params, shotPeened })}
               />
               <SpinRow
-                label="Frequência de operação (f_op)"
-                subtitle="Para verificar ressonância (fn ≥ 15·f_op)"
+                label="Frequência de operação (f_{op})"
+                subtitle="Para verificar ressonância (f_{n} ≥ 15·f_{op})"
                 unit="Hz"
                 value={params.opFreqHz ?? 15}
                 step={1}
@@ -414,7 +414,7 @@ export function SpringModule({
             />
             <SwitchRow
               label="Remoção de assentamento"
-              subtitle="Define uso de Ks estático e limite Ssy mais elevado"
+              subtitle="Define uso de K_{s} estático e limite S_{sy} mais elevado"
               checked={params.setRemoval}
               onChange={(setRemoval) => onChange({ ...params, setRemoval })}
             />

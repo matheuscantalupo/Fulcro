@@ -141,9 +141,9 @@ export function calculateDiscBrake(params: DiscBrakeParams): DiscBrakeResult {
     warnings.push({
       id: 'disc-ratio-bounds',
       severity: 'error',
-      title: 'Razão Di/Do fora do intervalo válido',
+      title: 'Razão D_{i}/D_{o} fora do intervalo válido',
       description:
-        'A razão r = Di/Do deve estar estritamente entre 0 e 1 (ex.: 0,577 para torque máximo em disco anular).',
+        'A razão r = D_{i}/D_{o} deve estar estritamente entre 0 e 1 (ex.: 0,577 para torque máximo em disco anular).',
     });
     return {
       valid: false,
@@ -191,22 +191,22 @@ export function calculateDiscBrake(params: DiscBrakeParams): DiscBrakeResult {
       warnings.push({
         id: 'disc-ratio-hint',
         severity: 'info',
-        title: 'Razão Di/Do distante do valor ótimo (0,577)',
+        title: 'Razão D_{i}/D_{o} distante do valor ótimo (0,577)',
         description:
-          'Para desgaste uniforme com máxima capacidade de torque em espaço ilimitado, Shigley recomenda Di/Do ≈ 1/√3 ≈ 0,577.',
+          'Para desgaste uniforme com máxima capacidade de torque em espaço ilimitado, Shigley recomenda D_{i}/D_{o} ≈ 1/√3 ≈ 0,577.',
       });
     }
 
     const steps: Record<string, StepByStepInfo> = {
       di: {
-        title: 'Diâmetro interno calculado (Di)',
+        title: 'Diâmetro interno calculado (D_{i})',
         equationLatex:
           'D_i = 2 \\cdot \\left[ \\frac{FS \\cdot T}{N \\cdot \\pi \\cdot \\mu \\cdot p_{\\max}} \\cdot \\frac{r^2}{1 - r^2} \\right]^{1/3}',
         substitutionLatex: `D_i = 2 \\cdot \\left[ \\frac{${formatLatexNum(FS)} \\cdot ${formatLatexNum(T)}}{${N} \\cdot \\pi \\cdot ${formatLatexNum(mu)} \\cdot ${formatLatexNum(pMaxPa, 0)}} \\cdot \\frac{${formatLatexNum(r)}^2}{1 - ${formatLatexNum(r)}^2} \\right]^{1/3} \\cdot 1000`,
         resultLatex: `D_i = ${formatLatexNum(diMm, 4)}\\text{ mm} \\quad (D_{i,\\text{adotado}} = ${diAdoptedMm}\\text{ mm})`,
       },
       do: {
-        title: 'Diâmetro externo (Do)',
+        title: 'Diâmetro externo (D_{o})',
         equationLatex: 'D_o = \\frac{D_{i,\\text{adotado}}}{r}',
         substitutionLatex: `D_o = \\frac{${diAdoptedMm}}{${formatLatexNum(r)}}`,
         resultLatex: `D_o = ${formatLatexNum(doMm, 4)}\\text{ mm} \\quad (D_{o,\\text{adotado}} = ${doAdoptedMm}\\text{ mm})`,
@@ -244,7 +244,7 @@ export function calculateDiscBrake(params: DiscBrakeParams): DiscBrakeResult {
       severity: 'error',
       title: 'Informe o diâmetro externo máximo',
       description:
-        'No modo espaço limitado, é necessário informar Do_lim > 0 mm para evitar divisão por zero.',
+        'No modo espaço limitado, é necessário informar D_{o,lim} > 0 mm para evitar divisão por zero.',
     });
     return {
       valid: false,
@@ -274,7 +274,7 @@ export function calculateDiscBrake(params: DiscBrakeParams): DiscBrakeResult {
       severity: 'error',
       title: 'Informe o diâmetro externo máximo compatível',
       description:
-        'Com o Do_lim e a razão r informados, Di_adotado atingiu ou superou Do_lim (ro² − ri² ≤ 0). Aumente Do_lim ou reduza r.',
+        'Com o D_{o,lim} e a razão r informados, D_{i,adotado} atingiu ou superou D_{o,lim} (r_{o}^{2} − r_{i}^{2} ≤ 0). Aumente D_{o,lim} ou reduza r.',
     });
     return {
       valid: false,
@@ -304,13 +304,13 @@ export function calculateDiscBrake(params: DiscBrakeParams): DiscBrakeResult {
       id: 'disc-preal-exceeds',
       severity: 'warning',
       title: 'Pressão real acima do limite do material',
-      description: `p_real (${formatNumber(pRealKpa, { maxDecimals: 2 })} kPa) > p_máx (${formatNumber(pMaxKpa, { maxDecimals: 2 })} kPa). Aumente Do_lim ou escolha outro material.`,
+      description: `p_{real} (${formatNumber(pRealKpa, { maxDecimals: 2 })} kPa) > p_{máx} (${formatNumber(pMaxKpa, { maxDecimals: 2 })} kPa). Aumente D_{o,lim} ou escolha outro material.`,
     });
   }
 
   const steps: Record<string, StepByStepInfo> = {
     di: {
-      title: 'Diâmetro interno (Di)',
+      title: 'Diâmetro interno (D_{i})',
       equationLatex: 'D_i = D_{o,\\lim} \\cdot r',
       substitutionLatex: `D_i = ${formatLatexNum(doLim)} \\cdot ${formatLatexNum(r)}`,
       resultLatex: `D_i = ${formatLatexNum(diMm, 4)}\\text{ mm} \\quad (D_{i,\\text{adotado}} = ${diAdoptedMm}\\text{ mm})`,
@@ -323,7 +323,7 @@ export function calculateDiscBrake(params: DiscBrakeParams): DiscBrakeResult {
       resultLatex: `N_{\\text{adotado}} = ${facesUsed}\\text{ faces (par superior)}`,
     },
     pReal: {
-      title: 'Pressão real de contato (p_real)',
+      title: 'Pressão real de contato (p_{real})',
       equationLatex:
         'p_{\\text{real}} = \\frac{FS \\cdot T}{N \\cdot \\mu \\cdot \\pi \\cdot r_i \\cdot (r_o^2 - r_i^2)}',
       substitutionLatex: `p_{\\text{real}} = \\frac{${formatLatexNum(FS)} \\cdot ${formatLatexNum(T)}}{${facesUsed} \\cdot ${formatLatexNum(mu)} \\cdot \\pi \\cdot ${formatLatexNum(riM, 5)} \\cdot (${formatLatexNum(roM, 5)}^2 - ${formatLatexNum(riM, 5)}^2)}`,

@@ -125,7 +125,7 @@ export function calculatePowerScrew(
       id: 'screw-jam',
       severity: 'error',
       title: 'Atrito excessivo para levantamento',
-      description: 'O denominador (π·dm - f·l·sec α) anulou-se ou ficou negativo.',
+      description: 'O denominador (π·d_{m} - f·l·sec α) anulou-se ou ficou negativo.',
     });
     return {
       valid: false,
@@ -178,26 +178,26 @@ export function calculatePowerScrew(
       id: 'screw-overhauling',
       severity: 'warning',
       title: 'Parafuso não autotravante (retrocedente)',
-      description: `π·f·dm·sec α ≤ avanço (${formatNumber(leadMm, { maxDecimals: 1 })} mm). A carga pode descer sem torque de frenagem.`,
+      description: `π·f·d_{m}·sec α ≤ avanço (${formatNumber(leadMm, { maxDecimals: 1 })} mm). A carga pode descer sem torque de frenagem.`,
     });
   }
 
   const steps: Record<string, StepByStepInfo> = {
     geom: {
-      title: 'Diâmetro médio (dm) e avanço (l)',
+      title: 'Diâmetro médio (d_{m}) e avanço (l)',
       equationLatex: 'd_m = d - \\frac{p}{2},\\quad l = n_e \\cdot p',
       substitutionLatex: `d_m = ${formatLatexNum(dNominalMm)} - \\frac{${formatLatexNum(pitchMm)}}{2},\\quad l = ${starts} \\cdot ${formatLatexNum(pitchMm)}`,
       resultLatex: `d_m = ${formatLatexNum(dmMm, 2)}\\text{ mm},\\quad l = ${formatLatexNum(leadMm, 2)}\\text{ mm}`,
     },
     tr: {
-      title: 'Torque de levantamento (TR)',
+      title: 'Torque de levantamento (T_{R})',
       equationLatex:
         'T_R = \\frac{F\\,d_m}{2}\\left(\\frac{l + \\pi f d_m \\sec\\alpha}{\\pi d_m - f l \\sec\\alpha}\\right) + \\frac{F f_c d_c}{2}',
       substitutionLatex: `T_R = ${formatLatexNum(threadRaiseTorque, 2)} + ${formatLatexNum(collarTorqueNm, 2)}`,
       resultLatex: `T_R = ${formatLatexNum(trNm, 2)}\\text{ N}\\cdot\\text{m}`,
     },
     tl: {
-      title: 'Torque de abaixamento (TL)',
+      title: 'Torque de abaixamento (T_{L})',
       equationLatex:
         'T_L = \\frac{F\\,d_m}{2}\\left(\\frac{\\pi f d_m \\sec\\alpha - l}{\\pi d_m + f l \\sec\\alpha}\\right) + \\frac{F f_c d_c}{2}',
       substitutionLatex: `T_L = ${formatLatexNum(threadLowerTorque, 2)} + ${formatLatexNum(collarTorqueNm, 2)}`,

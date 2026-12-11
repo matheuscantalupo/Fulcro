@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import type { AnimationControlState } from '../types';
 import type { VBeltParams, VBeltResult } from './calc';
 import { formatNumber } from '../../utils/format';
+import { SvgMathText } from '../../components/MathText';
 
 interface VBeltsAnimProps {
   params: VBeltParams;
@@ -192,7 +193,9 @@ export function VBeltsAnim({ params, result, animState }: VBeltsAnimProps) {
         textAnchor="middle"
         className="fill-[var(--adw-text-muted)] text-[10px] font-semibold tabular-nums"
       >
-        Ramo frouxo F2 = {result.valid ? `${formatNumber(result.f2N, { maxDecimals: 0 })} N` : '—'}
+        <SvgMathText
+          text={`Ramo frouxo F_{2} = ${result.valid ? `${formatNumber(result.f2N, { maxDecimals: 0 })} N` : '—'}`}
+        />
       </text>
       <text
         x={(geom.b1x + geom.b2x) / 2}
@@ -200,7 +203,9 @@ export function VBeltsAnim({ params, result, animState }: VBeltsAnimProps) {
         textAnchor="middle"
         className="fill-[#e01b24] text-[10px] font-bold tabular-nums"
       >
-        Ramo tenso F1 = {result.valid ? `${formatNumber(result.f1N, { maxDecimals: 0 })} N` : '—'}
+        <SvgMathText
+          text={`Ramo tenso F_{1} = ${result.valid ? `${formatNumber(result.f1N, { maxDecimals: 0 })} N` : '—'}`}
+        />
       </text>
 
       <text
@@ -209,9 +214,13 @@ export function VBeltsAnim({ params, result, animState }: VBeltsAnimProps) {
         textAnchor="middle"
         className="fill-[var(--adw-text)] text-[11px] font-medium tabular-nums"
       >
-        {result.valid
-          ? `Seção ${params.section} (${params.numBelts}×) · v = ${formatNumber(result.vMs, { maxDecimals: 1 })} m/s · θ₁ = ${formatNumber(result.theta1Deg, { maxDecimals: 1 })}° · Lp = ${formatNumber(result.beltLengthMm, { maxDecimals: 0 })} mm`
-          : 'Parâmetros inválidos'}
+        <SvgMathText
+          text={
+            result.valid
+              ? `Seção ${params.section} (${params.numBelts}×) · v = ${formatNumber(result.vMs, { maxDecimals: 1 })} m/s · θ_{1} = ${formatNumber(result.theta1Deg, { maxDecimals: 1 })}° · L_{p} = ${formatNumber(result.beltLengthMm, { maxDecimals: 0 })} mm`
+              : 'Parâmetros inválidos'
+          }
+        />
       </text>
     </svg>
   );

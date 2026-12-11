@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { AnimationControlState } from '../types';
 import type { TorsionSpringParams, TorsionSpringResult } from './calc';
 import { formatNumber } from '../../utils/format';
+import { SvgMathText } from '../../components/MathText';
 
 interface TorsionSpringsAnimProps {
   params: TorsionSpringParams;
@@ -161,7 +162,7 @@ export function TorsionSpringsAnim({
         </text>
 
         <text x="14" y="108" className="fill-[var(--adw-text-muted)] text-[10px]">
-          Folga no mandril (Di' − Dm)
+          <SvgMathText text="Folga no mandril (D_{i}' − D_{m})" />
         </text>
         <text
           x="14"
@@ -179,9 +180,13 @@ export function TorsionSpringsAnim({
         textAnchor="middle"
         className="fill-[var(--adw-text)] text-[11px] font-medium tabular-nums"
       >
-        {result.valid
-          ? `k' = ${formatNumber(result.kNmmPerTurn, { maxDecimals: 1 })} N·mm/volta · θ_máx = ${formatNumber(result.thetaMaxDeg, { maxDecimals: 1 })}° · n = ${formatNumber(result.nSafety, { maxDecimals: 2 })}`
-          : 'Parâmetros inválidos'}
+        <SvgMathText
+          text={
+            result.valid
+              ? `k' = ${formatNumber(result.kNmmPerTurn, { maxDecimals: 1 })} N·mm/volta · θ_{máx} = ${formatNumber(result.thetaMaxDeg, { maxDecimals: 1 })}° · n = ${formatNumber(result.nSafety, { maxDecimals: 2 })}`
+              : 'Parâmetros inválidos'
+          }
+        />
       </text>
     </svg>
   );

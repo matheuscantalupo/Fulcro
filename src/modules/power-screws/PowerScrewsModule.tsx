@@ -37,7 +37,7 @@ export function PowerScrewsModule({
         rows: [
           {
             id: 'dm-dr',
-            label: 'Diâmetro médio (dm) / raiz (dr)',
+            label: 'Diâmetro médio (d_{m}) / raiz (d_{r})',
             value: `${formatNumber(result.dmMm, { maxDecimals: 2 })} / ${formatNumber(result.drMm, { maxDecimals: 2 })}`,
             unit: 'mm',
             step: result.steps.geom,
@@ -56,21 +56,21 @@ export function PowerScrewsModule({
         rows: [
           {
             id: 'tr',
-            label: 'Torque para levantar a carga (TR)',
+            label: 'Torque para levantar a carga (T_{R})',
             value: formatNumber(result.trNm, { maxDecimals: 2 }),
             unit: 'N·m',
             step: result.steps.tr,
           },
           {
             id: 'tl',
-            label: 'Torque para abaixar a carga (TL)',
+            label: 'Torque para abaixar a carga (T_{L})',
             value: formatNumber(result.tlNm, { maxDecimals: 2 }),
             unit: 'N·m',
             step: result.steps.tl,
           },
           {
             id: 'tc',
-            label: 'Parcela do atrito no colar (Tc)',
+            label: 'Parcela do atrito no colar (T_{c})',
             value: formatNumber(result.collarTorqueNm, { maxDecimals: 2 }),
             unit: 'N·m',
           },
@@ -100,7 +100,7 @@ export function PowerScrewsModule({
           },
           {
             id: 'bearing',
-            label: 'Tensão de esmagamento nos filetes (σ_esm)',
+            label: 'Tensão de esmagamento nos filetes (σ_{esm})',
             value: formatNumber(result.bearingStressMpa, { maxDecimals: 2 }),
             unit: 'MPa',
           },
@@ -152,7 +152,7 @@ export function PowerScrewsModule({
               onChange={(pitchMm) => onChange({ ...params, pitchMm })}
             />
             <SpinRow
-              label="Número de entradas (nₑ)"
+              label="Número de entradas (n_{e})"
               subtitle="1 = rosca simples · 2 = dupla · 3 = tripla"
               value={params.starts}
               step={1}
@@ -164,7 +164,7 @@ export function PowerScrewsModule({
               }
             />
             <SpinRow
-              label="Fios engajados na porca (nt)"
+              label="Fios engajados na porca (n_{t})"
               value={params.engagedThreads}
               step={1}
               min={1}
@@ -201,7 +201,7 @@ export function PowerScrewsModule({
               }
             />
             <SpinRow
-              label="Diâmetro médio do colar (dc)"
+              label="Diâmetro médio do colar (d_{c})"
               unit="mm"
               value={params.collarDiamMm}
               step={2}
@@ -210,7 +210,7 @@ export function PowerScrewsModule({
               onChange={(collarDiamMm) => onChange({ ...params, collarDiamMm })}
             />
             <SpinRow
-              label="Atrito no colar de escora (fc)"
+              label="Atrito no colar de escora (f_{c})"
               value={params.collarFriction}
               step={0.01}
               min={0}

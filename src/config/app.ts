@@ -1,5 +1,5 @@
 export const APP_NAME = 'Fulcro';
-export const APP_VERSION = '0.2.0';
+export const APP_VERSION = '0.3.0';
 export const APP_TAGLINE =
   'Projeto de elementos de máquinas para estudantes de Engenharia Mecânica';
 export const APP_AUTHOR = 'Matheus Antonio da Silva Cantalupo';

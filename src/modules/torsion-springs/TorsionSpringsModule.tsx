@@ -40,7 +40,7 @@ export function TorsionSpringsModule({
         rows: [
           {
             id: 'na-total',
-            label: 'Espiras equivalentes braços (Ne) / total (Na)',
+            label: 'Espiras equivalentes braços (N_{e}) / total (N_{a})',
             value: `${formatNumber(result.neArms, { maxDecimals: 2 })} / ${formatNumber(result.naTotal, { maxDecimals: 2 })}`,
             unit: 'espiras',
             step: result.steps.na,
@@ -66,7 +66,7 @@ export function TorsionSpringsModule({
           },
           {
             id: 'sy-bending',
-            label: 'Resistência admissível à flexão (Sy)',
+            label: 'Resistência admissível à flexão (S_{y})',
             value: formatNumber(result.syBendingMpa, { maxDecimals: 1 }),
             unit: 'MPa',
           },
@@ -79,7 +79,7 @@ export function TorsionSpringsModule({
           },
           {
             id: 'mandrel-di',
-            label: "Diâmetro interno sob carga (Di') / Folga mandril",
+            label: "Diâmetro interno sob carga (D_{i}') / Folga mandril",
             value: `${formatNumber(result.innerDiamLoadedMm, { maxDecimals: 2 })} / ${formatNumber(result.mandrelClearanceMm, { maxDecimals: 2 })}`,
             unit: 'mm',
             status: result.mandrelClearanceMm > 0.2 ? 'success' : result.mandrelClearanceMm > 0 ? 'warning' : 'error',
@@ -125,7 +125,7 @@ export function TorsionSpringsModule({
               onChange={(cIndex) => onChange({ ...params, cIndex })}
             />
             <SpinRow
-              label="Espiras do corpo (Nb)"
+              label="Espiras do corpo (N_{b})"
               value={params.nbBodyCoils}
               step={0.5}
               min={1}
@@ -134,7 +134,7 @@ export function TorsionSpringsModule({
               onChange={(nbBodyCoils) => onChange({ ...params, nbBodyCoils })}
             />
             <SpinRow
-              label="Comprimento do braço móvel (l₁)"
+              label="Comprimento do braço móvel (l_{1})"
               unit="mm"
               value={params.arm1Mm}
               step={2}
@@ -143,7 +143,7 @@ export function TorsionSpringsModule({
               onChange={(arm1Mm) => onChange({ ...params, arm1Mm })}
             />
             <SpinRow
-              label="Comprimento do braço fixo (l₂)"
+              label="Comprimento do braço fixo (l_{2})"
               unit="mm"
               value={params.arm2Mm}
               step={2}
@@ -152,7 +152,7 @@ export function TorsionSpringsModule({
               onChange={(arm2Mm) => onChange({ ...params, arm2Mm })}
             />
             <SpinRow
-              label="Diâmetro do mandril (Dm)"
+              label="Diâmetro do mandril (D_{m})"
               unit="mm"
               value={params.mandrelDiamMm}
               step={0.5}
@@ -164,7 +164,7 @@ export function TorsionSpringsModule({
 
           <PreferencesGroup title="Momentos fletores aplicados">
             <SpinRow
-              label="Torque mínimo de pré-carga (M_mín)"
+              label="Torque mínimo de pré-carga (M_{mín})"
               unit="N·mm"
               value={params.torqueMinNmm}
               step={25}
@@ -173,7 +173,7 @@ export function TorsionSpringsModule({
               onChange={(torqueMinNmm) => onChange({ ...params, torqueMinNmm })}
             />
             <SpinRow
-              label="Torque máximo de trabalho (M_máx)"
+              label="Torque máximo de trabalho (M_{máx})"
               unit="N·mm"
               value={params.torqueMaxNmm}
               step={50}
@@ -189,7 +189,7 @@ export function TorsionSpringsModule({
 
           <AnimationCardShell
             title="Mola Helicoidal de Torção"
-            subtitle={`D = ${result.valid ? formatNumber(result.dMeanMm, { maxDecimals: 1 }) : '—'} mm · Nb = ${formatNumber(params.nbBodyCoils, { maxDecimals: 1 })}`}
+            subtitle={`D = ${result.valid ? formatNumber(result.dMeanMm, { maxDecimals: 1 }) : '—'} mm · N_{b} = ${formatNumber(params.nbBodyCoils, { maxDecimals: 1 })}`}
             animState={animState}
             onAnimStateChange={onAnimStateChange}
           >

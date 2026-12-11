@@ -7,6 +7,7 @@ import type {
   SpringResult,
 } from './calc';
 import { formatNumber } from '../../utils/format';
+import { SvgMathText } from '../../components/MathText';
 
 interface SpringAnimProps {
   params: SpringParams;
@@ -268,7 +269,7 @@ export function SpringAnim({
         transform={`rotate(-90 22 ${baseY - (l0 * pxPerMm) / 2})`}
         className="fill-[var(--adw-text-muted)] text-[9.5px] tabular-nums"
       >
-        L₀={formatNumber(l0, { maxDecimals: 1 })}
+        <SvgMathText text={`L_{0}=${formatNumber(l0, { maxDecimals: 1 })}`} />
       </text>
 
       {/* Cota Ls */}
@@ -285,7 +286,7 @@ export function SpringAnim({
         y={baseY - ls * pxPerMm - 4}
         className="fill-[#e5a50a] text-[9.5px] font-medium tabular-nums"
       >
-        Ls={formatNumber(ls, { maxDecimals: 1 })}
+        <SvgMathText text={`L_{s}=${formatNumber(ls, { maxDecimals: 1 })}`} />
       </text>
 
       {isBuckling && (
@@ -295,7 +296,7 @@ export function SpringAnim({
           textAnchor="middle"
           className="fill-[#e01b24] text-[10.5px] font-semibold"
         >
-          Flambagem lateral (L₀ ≥ limite)
+          <SvgMathText text="Flambagem lateral (L_{0} ≥ limite)" />
         </text>
       )}
 
@@ -308,7 +309,7 @@ export function SpringAnim({
             textAnchor="middle"
             className="fill-[var(--adw-text)] text-[11px] font-semibold"
           >
-            Diagrama de Fadiga (τm × τa)
+            <SvgMathText text="Diagrama de Fadiga (τ_{m} × τ_{a})" />
           </text>
           <line
             x1={gx0}
@@ -387,14 +388,14 @@ export function SpringAnim({
             textAnchor="middle"
             className="fill-[var(--adw-text-muted)] text-[10px]"
           >
-            τm (MPa)
+            <SvgMathText text="τ_{m} (MPa)" />
           </text>
           <text
             x={gx0 + 6}
             y={gy1 + 8}
             className="fill-[var(--adw-text-muted)] text-[10px]"
           >
-            τa (MPa)
+            <SvgMathText text="τ_{a} (MPa)" />
           </text>
           <text
             x={(gx0 + gx1) / 2}
@@ -402,8 +403,9 @@ export function SpringAnim({
             textAnchor="middle"
             className="fill-[var(--adw-text-muted)] text-[10.5px] tabular-nums"
           >
-            nf = {formatNumber(dynamicResult.nf, { maxDecimals: 2 })} · fn/f_op ={' '}
-            {formatNumber(dynamicResult.surgeRatio, { maxDecimals: 1 })}×
+            <SvgMathText
+              text={`n_{f} = ${formatNumber(dynamicResult.nf, { maxDecimals: 2 })} · f_{n}/f_{op} = ${formatNumber(dynamicResult.surgeRatio, { maxDecimals: 1 })}×`}
+            />
           </text>
         </g>
       ) : (
@@ -489,7 +491,9 @@ export function SpringAnim({
             textAnchor="middle"
             className="fill-[var(--adw-text-muted)] text-[10.5px] tabular-nums"
           >
-            τ/Ssy = {formatNumber(ratioStress * 100, { maxDecimals: 0 })}%
+            <SvgMathText
+              text={`τ/S_{sy} = ${formatNumber(ratioStress * 100, { maxDecimals: 0 })}%`}
+            />
           </text>
         </g>
       )}

@@ -39,21 +39,21 @@ export function DrumBrakeModule({
           },
           {
             id: 'mn',
-            label: 'Momento das forças normais (Mn)',
+            label: 'Momento das forças normais (M_{n})',
             value: formatNumber(result.mnNm, { maxDecimals: 3 }),
             unit: 'N·m',
             step: result.steps.mn,
           },
           {
             id: 'mf',
-            label: 'Momento das forças de atrito (Mf)',
+            label: 'Momento das forças de atrito (M_{f})',
             value: formatNumber(result.mfNm, { maxDecimals: 3 }),
             unit: 'N·m',
             step: result.steps.mf,
           },
           {
             id: 'fa',
-            label: 'Força de acionamento (Fa)',
+            label: 'Força de acionamento (F_{a})',
             value: formatNumber(result.faN, { maxDecimals: 2 }),
             unit: 'N',
             status: result.selfLockingRisk ? 'warning' : 'default',
@@ -67,28 +67,28 @@ export function DrumBrakeModule({
         rows: [
           {
             id: 't1',
-            label: 'Torque da sapata autoenergizante (T₁)',
+            label: 'Torque da sapata autoenergizante (T_{1})',
             value: formatNumber(result.t1Nm, { maxDecimals: 4 }),
             unit: 'N·m',
             step: result.steps.t1,
           },
           {
             id: 'pmax2',
-            label: 'Pressão na sapata autodesenergizante (p_máx,2)',
+            label: 'Pressão na sapata autodesenergizante (p_{máx,2})',
             value: formatNumber(result.pMax2Mpa, { maxDecimals: 6 }),
             unit: 'MPa',
             step: result.steps.pMax2,
           },
           {
             id: 't2',
-            label: 'Torque da sapata autodesenergizante (T₂)',
+            label: 'Torque da sapata autodesenergizante (T_{2})',
             value: formatNumber(result.t2Nm, { maxDecimals: 4 }),
             unit: 'N·m',
             step: result.steps.t2,
           },
           {
             id: 'ttotal',
-            label: 'Torque total de frenagem (T_total)',
+            label: 'Torque total de frenagem (T_{total})',
             value: formatNumber(result.tTotalNm, { maxDecimals: 4 }),
             unit: 'N·m',
             status: 'success',
@@ -109,7 +109,7 @@ export function DrumBrakeModule({
         <div className="space-y-4 xl:col-span-5">
           <PreferencesGroup title="Geometria do tambor e pivô">
             <SpinRow
-              label="Braço da força de acionamento (ax = c)"
+              label="Braço da força de acionamento (a_{x} = c)"
               unit="mm"
               value={params.cMm}
               step={2}
@@ -117,14 +117,14 @@ export function DrumBrakeModule({
               onChange={(cMm) => onChange({ ...params, cMm })}
             />
             <SpinRow
-              label="Coordenada x do pivô (bx)"
+              label="Coordenada x do pivô (b_{x})"
               unit="mm"
               value={params.bxMm}
               step={1}
               onChange={(bxMm) => onChange({ ...params, bxMm })}
             />
             <SpinRow
-              label="Coordenada y do pivô (by)"
+              label="Coordenada y do pivô (b_{y})"
               unit="mm"
               value={params.byMm}
               step={1}
@@ -150,7 +150,7 @@ export function DrumBrakeModule({
 
           <PreferencesGroup title="Ângulos e material de atrito">
             <SpinRow
-              label="Ângulo inicial da lona (θ₁)"
+              label="Ângulo inicial da lona (θ_{1})"
               unit="°"
               value={params.theta1Deg}
               step={1}
@@ -159,7 +159,7 @@ export function DrumBrakeModule({
               onChange={(theta1Deg) => onChange({ ...params, theta1Deg })}
             />
             <SpinRow
-              label="Ângulo final da lona (θ₂)"
+              label="Ângulo final da lona (θ_{2})"
               unit="°"
               value={params.theta2Deg}
               step={1}
@@ -168,7 +168,7 @@ export function DrumBrakeModule({
               onChange={(theta2Deg) => onChange({ ...params, theta2Deg })}
             />
             <SpinRow
-              label="Pressão máxima admissível (p_máx)"
+              label="Pressão máxima admissível (p_{máx})"
               subtitle="Entrada em MPa (convertida para Pa internamente)"
               unit="MPa"
               value={params.pMaxMpa}
@@ -195,7 +195,7 @@ export function DrumBrakeModule({
             title="Visualização do Freio a Tambor"
             subtitle={
               result.valid && !result.selfLockingRisk
-                ? 'Autoenergização ativa (Mn > Mf) · perfil sen θ em vermelho'
+                ? 'Autoenergização ativa (M_{n} > M_{f}) · perfil sen θ em vermelho'
                 : 'Sapata interna articulada dupla'
             }
             animState={animState}

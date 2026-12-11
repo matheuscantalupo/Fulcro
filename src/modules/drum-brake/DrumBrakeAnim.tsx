@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { AnimationControlState } from '../types';
 import type { DrumBrakeParams, DrumBrakeResult } from './calc';
 import { formatNumber } from '../../utils/format';
+import { SvgMathText } from '../../components/MathText';
 
 interface DrumBrakeAnimProps {
   params: DrumBrakeParams;
@@ -137,7 +138,7 @@ export function DrumBrakeAnim({
         textAnchor="middle"
         className="fill-[var(--adw-text-muted)] text-[11px] font-medium"
       >
-        Autodesenergizante (T₂)
+        <SvgMathText text="Autodesenergizante (T_{2})" />
       </text>
       <text
         x="338"
@@ -145,7 +146,7 @@ export function DrumBrakeAnim({
         textAnchor="middle"
         className="fill-[var(--adw-accent)] text-[11px] font-semibold"
       >
-        Autoenergizante (T₁)
+        <SvgMathText text="Autoenergizante (T_{1})" />
       </text>
 
       <g ref={drumGroupRef} transform={`rotate(0 ${cx} ${cy})`}>
@@ -275,7 +276,7 @@ export function DrumBrakeAnim({
           textAnchor="middle"
           className="fill-[#e01b24] text-[10px] font-bold"
         >
-          Fa
+          <SvgMathText text="F_{a}" />
         </text>
       </g>
 
@@ -285,9 +286,13 @@ export function DrumBrakeAnim({
         textAnchor="middle"
         className="fill-[var(--adw-text)] text-[11px] font-medium tabular-nums"
       >
-        {result.valid
-          ? `Mn = ${formatNumber(result.mnNm, { maxDecimals: 3 })} N·m  ·  Mf = ${formatNumber(result.mfNm, { maxDecimals: 3 })} N·m  ·  T_total = ${formatNumber(result.tTotalNm, { maxDecimals: 2 })} N·m`
-          : 'Parâmetros inválidos'}
+        <SvgMathText
+          text={
+            result.valid
+              ? `M_{n} = ${formatNumber(result.mnNm, { maxDecimals: 3 })} N·m  ·  M_{f} = ${formatNumber(result.mfNm, { maxDecimals: 3 })} N·m  ·  T_{total} = ${formatNumber(result.tTotalNm, { maxDecimals: 2 })} N·m`
+              : 'Parâmetros inválidos'
+          }
+        />
       </text>
     </svg>
   );

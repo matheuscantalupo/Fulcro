@@ -95,7 +95,7 @@ export function calculateTorsionSpring(
       id: 'torsion-invalid',
       severity: 'error',
       title: 'Parâmetros inválidos para a mola de torção',
-      description: 'Exige-se C > 2, Nb ≥ 1 e M_máx > M_mín ≥ 0.',
+      description: 'Exige-se C > 2, N_{b} ≥ 1 e M_{máx} > M_{mín} ≥ 0.',
     });
     return {
       valid: false,
@@ -162,7 +162,7 @@ export function calculateTorsionSpring(
 
   const steps: Record<string, StepByStepInfo> = {
     na: {
-      title: 'Espiras equivalentes dos braços (Ne) e totais (Na)',
+      title: 'Espiras equivalentes dos braços (N_{e}) e totais (N_{a})',
       equationLatex: 'N_e = \\frac{l_1 + l_2}{3\\pi D},\\quad N_a = N_b + N_e',
       substitutionLatex: `N_e = \\frac{${formatLatexNum(arm1Mm, 1)} + ${formatLatexNum(arm2Mm, 1)}}{3\\pi\\cdot${formatLatexNum(dMeanMm)}} = ${formatLatexNum(neArms, 3)}`,
       resultLatex: `N_a = ${formatLatexNum(naTotal, 3)}\\text{ espiras}`,
@@ -181,7 +181,7 @@ export function calculateTorsionSpring(
       resultLatex: `\\sigma = ${formatLatexNum(sigmaMaxMpa, 2)}\\text{ MPa}\\; (n = ${formatLatexNum(nSafety, 2)})`,
     },
     mandrel: {
-      title: 'Diâmetro interno carregado (Di\')',
+      title: "Diâmetro interno carregado (D_{i}')",
       equationLatex: "D_i' = \\frac{N_b\\,D}{N_b + \\theta_{\\text{voltas}}} - d",
       substitutionLatex: `D_i' = \\frac{${formatLatexNum(nbBodyCoils, 1)}\\cdot${formatLatexNum(dMeanMm)}}{${formatLatexNum(nbBodyCoils, 1)} + ${formatLatexNum(thetaMaxRev, 3)}} - ${formatLatexNum(dMm)}`,
       resultLatex: `D_i' = ${formatLatexNum(innerDiamLoadedMm, 2)}\\text{ mm}`,

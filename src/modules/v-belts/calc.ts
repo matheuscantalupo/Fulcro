@@ -92,7 +92,7 @@ export function calculateVBelts(params: VBeltParams): VBeltResult {
       id: 'vbelt-invalid',
       severity: 'error',
       title: 'Parâmetros inválidos para a transmissão por correias em V',
-      description: 'Garanta C > |d2 - d1|/2, potências e diâmetros positivos.',
+      description: 'Garanta C > |d_{2} - d_{1}|/2, potências e diâmetros positivos.',
     });
     return {
       valid: false,
@@ -146,7 +146,7 @@ export function calculateVBelts(params: VBeltParams): VBeltResult {
       id: 'vbelt-d1-small',
       severity: 'warning',
       title: `Polia menor (${formatNumber(d1Mm, { maxDecimals: 0 })} mm) abaixo do mínimo recomendado (${spec.minD1Mm} mm)`,
-      description: `Para a seção ${spec.id}, recomenda-se d₁ ≥ ${spec.minD1Mm} mm para evitar fadiga severa por dobramento.`,
+      description: `Para a seção ${spec.id}, recomenda-se d_{1} ≥ ${spec.minD1Mm} mm para evitar fadiga severa por dobramento.`,
     });
   }
   if (vMs > 25) {
@@ -154,7 +154,7 @@ export function calculateVBelts(params: VBeltParams): VBeltResult {
       id: 'vbelt-speed-high',
       severity: 'warning',
       title: `Velocidade linear v = ${formatNumber(vMs, { maxDecimals: 1 })} m/s elevada (> 25 m/s)`,
-      description: 'Acima de 25 m/s as perdas centrífugas Fc crescem rapidamente e exigem polias balanceadas.',
+      description: 'Acima de 25 m/s as perdas centrífugas F_{c} crescem rapidamente e exigem polias balanceadas.',
     });
   }
   if (centerDistMm <= d2Mm || centerDistMm >= 3 * (d1Mm + d2Mm)) {
@@ -162,7 +162,7 @@ export function calculateVBelts(params: VBeltParams): VBeltResult {
       id: 'vbelt-c-range',
       severity: 'warning',
       title: 'Distância entre centros fora da faixa recomendada',
-      description: `Recomenda-se d₂ < C < 3·(d₁ + d₂), ou seja, entre ${formatNumber(d2Mm, { maxDecimals: 0 })} e ${formatNumber(3 * (d1Mm + d2Mm), { maxDecimals: 0 })} mm.`,
+      description: `Recomenda-se d_{2} < C < 3·(d_{1} + d_{2}), ou seja, entre ${formatNumber(d2Mm, { maxDecimals: 0 })} e ${formatNumber(3 * (d1Mm + d2Mm), { maxDecimals: 0 })} mm.`,
     });
   }
 
@@ -174,19 +174,19 @@ export function calculateVBelts(params: VBeltParams): VBeltResult {
       resultLatex: `v = ${formatLatexNum(vMs, 2)}\\text{ m/s}`,
     },
     length: {
-      title: 'Comprimento primitivo da correia (Lp)',
+      title: 'Comprimento primitivo da correia (L_{p})',
       equationLatex: 'L_p = 2C + \\frac{\\pi(d_1 + d_2)}{2} + \\frac{(d_2 - d_1)^2}{4C}',
       substitutionLatex: `L_p = 2\\cdot${formatLatexNum(centerDistMm)} + \\frac{\\pi(${formatLatexNum(d1Mm)} + ${formatLatexNum(d2Mm)})}{2} + \\frac{(${formatLatexNum(d2Mm)} - ${formatLatexNum(d1Mm)})^2}{4\\cdot${formatLatexNum(centerDistMm)}}`,
       resultLatex: `L_p = ${formatLatexNum(beltLengthMm, 1)}\\text{ mm}`,
     },
     fc: {
-      title: 'Tensão centrífuga por correia (Fc)',
+      title: 'Tensão centrífuga por correia (F_{c})',
       equationLatex: "F_c = m' \\cdot v^2",
       substitutionLatex: `F_c = ${formatLatexNum(spec.massKgPerM, 3)} \\cdot ${formatLatexNum(vMs, 2)}^2`,
       resultLatex: `F_c = ${formatLatexNum(fcN, 1)}\\text{ N}`,
     },
     tensions: {
-      title: 'Trações no ramo tenso (F1) e frouxo (F2)',
+      title: 'Trações no ramo tenso (F_{1}) e frouxo (F_{2})',
       equationLatex:
         '\\Delta F = \\frac{P_d\\cdot 1000}{N_b\\,v},\\quad \\frac{F_1 - F_c}{F_2 - F_c} = e^{f_{\\text{ef}}\\theta_1}',
       substitutionLatex: `\\Delta F = ${formatLatexNum(deltaFN, 1)}\\text{ N},\\; e^{${formatLatexNum(fEffective, 4)}\\cdot${formatLatexNum(theta1Rad, 3)}} = ${formatLatexNum(expTerm, 2)}`,

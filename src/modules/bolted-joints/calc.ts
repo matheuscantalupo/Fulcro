@@ -163,8 +163,8 @@ export function calculateBoltedJoint(
       id: 'bolt-separation',
       severity: separated ? 'error' : 'warning',
       title: separated
-        ? 'Separação iminente da junta (Fm ≥ 0)'
-        : `Margem contra separação reduzida (n0 = ${formatNumber(n0Separation, { maxDecimals: 2 })})`,
+        ? 'Separação iminente da junta (F_{m} ≥ 0)'
+        : `Margem contra separação reduzida (n_{0} = ${formatNumber(n0Separation, { maxDecimals: 2 })})`,
       description: 'Aumente a classe/bitola do parafuso ou reduza a carga externa por parafuso.',
     });
   }
@@ -172,32 +172,32 @@ export function calculateBoltedJoint(
     warnings.push({
       id: 'bolt-overload',
       severity: nlLoad < 1 ? 'error' : 'warning',
-      title: `Fator de carga externa nL = ${formatNumber(nlLoad, { maxDecimals: 2 })} (< 1,1)`,
-      description: 'A carga no parafuso aproxima-se da carga de prova Fp.',
+      title: `Fator de carga externa n_{L} = ${formatNumber(nlLoad, { maxDecimals: 2 })} (< 1,1)`,
+      description: 'A carga no parafuso aproxima-se da carga de prova F_{p}.',
     });
   }
 
   const steps: Record<string, StepByStepInfo> = {
     preload: {
-      title: 'Carga de prova (Fp) e pré-carga inicial (Fi)',
+      title: 'Carga de prova (F_{p}) e pré-carga inicial (F_{i})',
       equationLatex: `F_p = A_t\\,S_p,\\quad F_i = ${formatLatexNum(fiFraction, 2)}\\,F_p`,
       substitutionLatex: `F_p = ${formatLatexNum(at, 1)} \\cdot ${cls.spMpa}\\text{ N} = ${formatLatexNum(fpKn, 2)}\\text{ kN}`,
       resultLatex: `F_i = ${formatLatexNum(fiKn, 2)}\\text{ kN}\\; (T \\approx ${formatLatexNum(torqueNm, 1)}\\text{ N}\\cdot\\text{m})`,
     },
     stiffness: {
-      title: 'Rigidez do parafuso (kb), dos membros (km) e constante C',
+      title: 'Rigidez do parafuso (k_{b}), dos membros (k_{m}) e constante C',
       equationLatex: 'C = \\frac{k_b}{k_b + k_m}',
       substitutionLatex: `C = \\frac{${formatLatexNum(kbKnMm, 1)}}{${formatLatexNum(kbKnMm, 1)} + ${formatLatexNum(kmKnMm, 1)}}`,
       resultLatex: `C = ${formatLatexNum(stiffnessC, 3)}`,
     },
     forces: {
-      title: 'Parcelas de carga no parafuso (Fb) e membros (Fm)',
+      title: 'Parcelas de carga no parafuso (F_{b}) e membros (F_{m})',
       equationLatex: 'F_b = C\\,P + F_i,\\quad F_m = (1 - C)\\,P - F_i',
       substitutionLatex: `F_b = ${formatLatexNum(stiffnessC, 3)}\\cdot${formatLatexNum(externalLoadKn, 2)} + ${formatLatexNum(fiKn, 2)}`,
       resultLatex: `F_b = ${formatLatexNum(fbKn, 2)}\\text{ kN},\\quad F_m = ${formatLatexNum(fmKn, 2)}\\text{ kN}`,
     },
     safety: {
-      title: 'Fatores de segurança (nL, np, n0)',
+      title: 'Fatores de segurança (n_{L}, n_{p}, n_{0})',
       equationLatex:
         'n_L = \\frac{F_p - F_i}{C\\,P},\\quad n_p = \\frac{F_p}{F_b},\\quad n_0 = \\frac{F_i}{(1 - C)\\,P}',
       substitutionLatex: `n_L = \\frac{${formatLatexNum(fpKn, 2)} - ${formatLatexNum(fiKn, 2)}}{${formatLatexNum(stiffnessC, 3)}\\cdot${formatLatexNum(externalLoadKn, 2)}}`,

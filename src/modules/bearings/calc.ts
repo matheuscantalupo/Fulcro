@@ -80,7 +80,7 @@ export function calculateBearings(params: BearingsParams): BearingsResult {
       id: 'bearings-invalid',
       severity: 'error',
       title: 'Parâmetros inválidos para o rolamento',
-      description: 'Verifique cargas não nulas, n > 0, C > 0, Ld > 0 e confiabilidade entre 50% e 99,99%.',
+      description: 'Verifique cargas não nulas, n > 0, C > 0, L_{d} > 0 e confiabilidade entre 50% e 99,99%.',
     });
     return {
       valid: false,
@@ -129,19 +129,19 @@ export function calculateBearings(params: BearingsParams): BearingsResult {
       resultLatex: `P = ${formatLatexNum(pEquivKn, 3)}\\text{ kN}`,
     },
     l10: {
-      title: 'Vida nominal básica (L10 e L10h)',
+      title: 'Vida nominal básica (L_{10} e L_{10h})',
       equationLatex: 'L_{10} = \\left(\\frac{C}{P}\\right)^p,\\quad L_{10h} = \\frac{10^6 \\cdot L_{10}}{60 \\cdot n}',
       substitutionLatex: `L_{10} = \\left(\\frac{${formatLatexNum(cCatalogKn, 2)}}{${formatLatexNum(pEquivKn, 3)}}\\right)^{${bearingType === 'ball' ? '3' : '10/3'}} = ${formatLatexNum(l10RevM, 2)}\\times 10^6\\text{ rev}`,
       resultLatex: `L_{10h} = ${formatLatexNum(l10Hours, 0)}\\text{ h}`,
     },
     a1: {
-      title: 'Fator de confiabilidade (a1 — Weibull / ISO 281)',
+      title: 'Fator de confiabilidade (a_{1} — Weibull / ISO 281)',
       equationLatex: 'a_1 = 0{,}02 + 4{,}439\\,\\left[\\ln\\left(\\frac{1}{R}\\right)\\right]^{1/1{,}483}',
       substitutionLatex: `a_1 = 0{,}02 + 4{,}439\\,\\left[\\ln\\left(\\frac{1}{${formatLatexNum(rFrac, 3)}}\\right)\\right]^{0{,}6743}`,
       resultLatex: `a_1 = ${formatLatexNum(a1Reliability, 3)} \\implies L_{na} = ${formatLatexNum(lnaHours, 0)}\\text{ h}`,
     },
     cReq: {
-      title: 'Capacidade dinâmica requerida (C_req)',
+      title: 'Capacidade dinâmica requerida (C_{req})',
       equationLatex: 'C_{\\text{req}} = P \\cdot \\left(\\frac{60\\,n\\,L_d}{10^6\\,a_1}\\right)^{1/p}',
       substitutionLatex: `C_{\\text{req}} = ${formatLatexNum(pEquivKn, 3)} \\cdot \\left(\\frac{60 \\cdot ${formatLatexNum(rpm, 0)} \\cdot ${formatLatexNum(desiredHours, 0)}}{10^6 \\cdot ${formatLatexNum(a1Reliability, 3)}}\\right)^{${bearingType === 'ball' ? '1/3' : '3/10'}}`,
       resultLatex: `C_{\\text{req}} = ${formatLatexNum(cReqKn, 2)}\\text{ kN}`,

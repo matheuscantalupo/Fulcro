@@ -30,6 +30,7 @@ import type {
   StepByStepInfo,
 } from './modules/types';
 import { FulcroIcon } from './components/FulcroIcon';
+import { MathText } from './components/MathText';
 import { StepByStepModal } from './components/StepByStepModal';
 import { AboutDialog } from './components/AboutDialog';
 import { SupportModal } from './components/SupportModal';
@@ -418,7 +419,7 @@ export default function App() {
                             strokeWidth={1.75}
                           />
                           <span className="min-w-0 flex-1 truncate">
-                            {mod.shortName}
+                            <MathText text={mod.shortName} />
                           </span>
                           <ChevronRight
                             className="h-3.5 w-3.5 shrink-0 opacity-40 lg:hidden"
@@ -475,7 +476,7 @@ export default function App() {
 
             {/* Título do módulo ao centro */}
             <h1 className="pointer-events-none min-w-0 flex-1 truncate px-1 text-center text-sm font-bold text-[var(--adw-text)] sm:text-base">
-              {activeModule.name}
+              <MathText text={activeModule.name} />
             </h1>
 
             {/* Controles à direita: tema + menu ☰ + controles de janela GNOME (no Tauri) */}

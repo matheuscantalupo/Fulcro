@@ -80,14 +80,14 @@ export function ShaftsModule({
           },
           {
             id: 'vm-max',
-            label: "Tensão máxima de von Mises no pico (σ'máx)",
+            label: "Tensão máxima de von Mises no pico (σ'_{máx})",
             value: formatNumber(result.sigmaMaxVonMisesMpa, { maxDecimals: 1 }),
             unit: 'MPa',
             step: result.steps.ny,
           },
           {
             id: 'n-yield',
-            label: 'Coeficiente contra escoamento (ny — Langer)',
+            label: 'Coeficiente contra escoamento (n_{y} — Langer)',
             value: formatNumber(result.nYield, { maxDecimals: 2 }),
             status: result.nYield >= 1.2 ? 'success' : result.nYield >= 1 ? 'warning' : 'error',
             step: result.steps.ny,
@@ -114,7 +114,7 @@ export function ShaftsModule({
               onChange={(mode) => onChange({ ...params, mode })}
             />
             <SpinRow
-              label="Momento fletor alternado (Ma)"
+              label="Momento fletor alternado (M_{a})"
               unit="N·m"
               value={params.maNm}
               step={10}
@@ -123,7 +123,7 @@ export function ShaftsModule({
               onChange={(maNm) => onChange({ ...params, maNm })}
             />
             <SpinRow
-              label="Momento fletor médio (Mm)"
+              label="Momento fletor médio (M_{m})"
               unit="N·m"
               value={params.mmNm}
               step={10}
@@ -132,7 +132,7 @@ export function ShaftsModule({
               onChange={(mmNm) => onChange({ ...params, mmNm })}
             />
             <SpinRow
-              label="Torque alternado (Ta)"
+              label="Torque alternado (T_{a})"
               unit="N·m"
               value={params.taNm}
               step={10}
@@ -141,7 +141,7 @@ export function ShaftsModule({
               onChange={(taNm) => onChange({ ...params, taNm })}
             />
             <SpinRow
-              label="Torque médio (Tm)"
+              label="Torque médio (T_{m})"
               unit="N·m"
               value={params.tmNm}
               step={10}
@@ -153,7 +153,7 @@ export function ShaftsModule({
 
           <PreferencesGroup title="Material, entalhe e segurança">
             <SpinRow
-              label="Resistência última (Sut)"
+              label="Resistência última (S_{ut})"
               unit="MPa"
               value={params.sutMpa}
               step={20}
@@ -162,7 +162,7 @@ export function ShaftsModule({
               onChange={(sutMpa) => onChange({ ...params, sutMpa })}
             />
             <SpinRow
-              label="Limite de escoamento (Sy)"
+              label="Limite de escoamento (S_{y})"
               unit="MPa"
               value={params.syMpa}
               step={20}
@@ -171,7 +171,7 @@ export function ShaftsModule({
               onChange={(syMpa) => onChange({ ...params, syMpa })}
             />
             <SpinRow
-              label="Limite de resistência à fadiga corrigido (Se)"
+              label="Limite de resistência à fadiga corrigido (S_{e})"
               unit="MPa"
               value={params.seMpa}
               step={10}
@@ -180,7 +180,7 @@ export function ShaftsModule({
               onChange={(seMpa) => onChange({ ...params, seMpa })}
             />
             <SpinRow
-              label="Concentrador de tensão à flexão (Kf)"
+              label="Concentrador de tensão à flexão (K_{f})"
               value={params.kf}
               step={0.1}
               min={1}
@@ -189,7 +189,7 @@ export function ShaftsModule({
               onChange={(kf) => onChange({ ...params, kf })}
             />
             <SpinRow
-              label="Concentrador de tensão à torção (Kfs)"
+              label="Concentrador de tensão à torção (K_{fs})"
               value={params.kfs}
               step={0.1}
               min={1}

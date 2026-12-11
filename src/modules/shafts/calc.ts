@@ -83,7 +83,7 @@ export function calculateShaft(params: ShaftParams): ShaftResult {
       id: 'shaft-invalid',
       severity: 'error',
       title: 'Parâmetros inválidos para o eixo',
-      description: 'Garanta carregamentos não nulos, resistências positivas, Kf ≥ 1 e diâmetro > 0.',
+      description: 'Garanta carregamentos não nulos, resistências positivas, K_{f} ≥ 1 e diâmetro > 0.',
     });
     return {
       valid: false,
@@ -150,15 +150,15 @@ export function calculateShaft(params: ShaftParams): ShaftResult {
     warnings.push({
       id: 'shaft-yield',
       severity: nYield < 1 ? 'error' : 'warning',
-      title: `Segurança ao escoamento estático ny = ${formatNumber(nYield, { maxDecimals: 2 })} (< 1,2)`,
-      description: 'A tensão de pico aproxima-se de Sy. Aumente o diâmetro adotado ou suavize o adoçamento.',
+      title: `Segurança ao escoamento estático n_{y} = ${formatNumber(nYield, { maxDecimals: 2 })} (< 1,2)`,
+      description: 'A tensão de pico aproxima-se de S_{y}. Aumente o diâmetro adotado ou suavize o adoçamento.',
     });
   }
   if (mode === 'check' && nGoodman < safetyFactorTarget) {
     warnings.push({
       id: 'shaft-ng-low',
       severity: nGoodman < 1 ? 'error' : 'warning',
-      title: `Diâmetro adotado resulta em n_Goodman = ${formatNumber(nGoodman, { maxDecimals: 2 })} (< alvo ${formatNumber(safetyFactorTarget, { maxDecimals: 2 })})`,
+      title: `Diâmetro adotado resulta em n_{Goodman} = ${formatNumber(nGoodman, { maxDecimals: 2 })} (< alvo ${formatNumber(safetyFactorTarget, { maxDecimals: 2 })})`,
       description: `Para atingir o alvo pelo critério DE-Goodman recomenda-se d ≥ ${formatNumber(dGoodmanMm, { maxDecimals: 2 })} mm.`,
     });
   }

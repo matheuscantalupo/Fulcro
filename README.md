@@ -14,7 +14,7 @@ Aplicativo didático e 100% offline para estudantes de **Engenharia Mecânica** 
 - **Temas claro e escuro:** acompanha o sistema com alternância manual (`Ctrl + D`).
 - **Exportação rápida:** copiar resumo dos resultados ou imprimir / salvar PDF (`Ctrl + P`).
 
-## Módulos disponíveis (v0.2.0 — 13 módulos)
+## Módulos disponíveis (v0.3.0 — 13 módulos)
 
 ### Freios e Embreagens
 1. **Freio a Disco:** modos *Espaço ilimitado* e *Espaço limitado*, tabela de materiais (seco/óleo e personalizado), diâmetros calculados e adotados, pressão real e força de aplicação.

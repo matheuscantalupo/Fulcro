@@ -47,7 +47,7 @@ export function DiscBrakeModule({
     const dimRows = [
       {
         id: 'di-calc',
-        label: 'Diâmetro interno calculado (Di)',
+        label: 'Diâmetro interno calculado (D_{i})',
         value: formatNumber(result.diMm, { maxDecimals: 4, minDecimals: 2 }),
         unit: 'mm',
         step: result.steps.di,
@@ -63,8 +63,8 @@ export function DiscBrakeModule({
         id: 'do-calc',
         label:
           params.mode === 'unlimited'
-            ? 'Diâmetro externo calculado (Do)'
-            : 'Diâmetro externo máximo (Do_lim)',
+            ? 'Diâmetro externo calculado (D_{o})'
+            : 'Diâmetro externo máximo (D_{o,lim})',
         value: formatNumber(result.doMm, { maxDecimals: 4, minDecimals: 2 }),
         unit: 'mm',
         step: result.steps.do,
@@ -100,13 +100,13 @@ export function DiscBrakeModule({
       },
       {
         id: 'pmax-used',
-        label: 'Pressão admissível do material (p_máx)',
+        label: 'Pressão admissível do material (p_{máx})',
         value: formatNumber(result.pMaxKpa, { maxDecimals: 2 }),
         unit: 'kPa',
       },
       {
         id: 'preal',
-        label: 'Pressão real de contato (p_real)',
+        label: 'Pressão real de contato (p_{real})',
         value: formatNumber(result.pRealKpa, { maxDecimals: 2 }),
         unit: 'kPa',
         status:
@@ -179,7 +179,7 @@ export function DiscBrakeModule({
               />
             ) : (
               <SpinRow
-                label="Diâmetro externo máximo (Do_lim)"
+                label="Diâmetro externo máximo (D_{o,lim})"
                 unit="mm"
                 value={params.doLimMm}
                 step={5}
@@ -189,7 +189,7 @@ export function DiscBrakeModule({
               />
             )}
             <SpinRow
-              label="Razão Di/Do (r)"
+              label="Razão D_{i}/D_{o} (r)"
               subtitle={
                 params.mode === 'unlimited'
                   ? 'Valor ótimo padrão: 0,577'
@@ -239,7 +239,7 @@ export function DiscBrakeModule({
                   onChange={(customMu) => onChange({ ...params, customMu })}
                 />
                 <SpinRow
-                  label="Pressão máxima (p_máx)"
+                  label="Pressão máxima (p_{máx})"
                   unit="kPa"
                   value={params.customPmaxKpa}
                   step={25}

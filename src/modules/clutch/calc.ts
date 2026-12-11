@@ -57,7 +57,7 @@ export function calculateClutch(params: ClutchParams): ClutchResult {
       id: 'clutch-invalid',
       severity: 'error',
       title: 'Parâmetros inválidos para a embreagem',
-      description: 'Exige-se r_o > r_i > 0, T > 0, μ > 0, p_máx > 0 e N ≥ 1.',
+      description: 'Exige-se r_{o} > r_{i} > 0, T > 0, μ > 0, p_{máx} > 0 e N ≥ 1.',
     });
     return {
       valid: false,
@@ -110,15 +110,15 @@ export function calculateClutch(params: ClutchParams): ClutchResult {
     warnings.push({
       id: 'clutch-ratio',
       severity: 'warning',
-      title: `Razão ri/ro = ${formatNumber(riOverRo, { maxDecimals: 3 })} fora da faixa usual (0,45 a 0,80)`,
-      description: 'Para desgaste uniforme, a razão ótima de torque máximo é ri/ro = 1/√3 ≈ 0,577.',
+      title: `Razão r_{i}/r_{o} = ${formatNumber(riOverRo, { maxDecimals: 3 })} fora da faixa usual (0,45 a 0,80)`,
+      description: 'Para desgaste uniforme, a razão ótima de torque máximo é r_{i}/r_{o} = 1/√3 ≈ 0,577.',
     });
   }
   if (pRealKpa > pMaxKpa) {
     warnings.push({
       id: 'clutch-pressure',
       severity: 'error',
-      title: `Pressão necessária (${formatNumber(pRealKpa, { maxDecimals: 1 })} kPa) excede p_máx (${formatNumber(pMaxKpa, { maxDecimals: 1 })} kPa)`,
+      title: `Pressão necessária (${formatNumber(pRealKpa, { maxDecimals: 1 })} kPa) excede p_{máx} (${formatNumber(pMaxKpa, { maxDecimals: 1 })} kPa)`,
       description: 'Aumente os raios, o número de faces N ou o coeficiente de atrito.',
     });
   }
@@ -126,7 +126,7 @@ export function calculateClutch(params: ClutchParams): ClutchResult {
   const isWear = theory === 'uniform_wear';
   const steps: Record<string, StepByStepInfo> = {
     rm: {
-      title: 'Raio médio equivalente de atrito (rm)',
+      title: 'Raio médio equivalente de atrito (r_{m})',
       equationLatex: isWear
         ? 'r_m = \\frac{r_o + r_i}{2}'
         : 'r_m = \\frac{2\\,(r_o^3 - r_i^3)}{3\\,(r_o^2 - r_i^2)}',
@@ -136,7 +136,7 @@ export function calculateClutch(params: ClutchParams): ClutchResult {
       resultLatex: `r_m = ${formatLatexNum(rmMm, 2)}\\text{ mm}`,
     },
     forceCap: {
-      title: 'Força axial máxima admissível (F_máx)',
+      title: 'Força axial máxima admissível (F_{máx})',
       equationLatex: isWear
         ? 'F_{\\max} = 2\\pi\\,p_{\\max}\\,r_i\\,(r_o - r_i)'
         : 'F_{\\max} = \\pi\\,p_{\\max}\\,(r_o^2 - r_i^2)',
@@ -146,13 +146,13 @@ export function calculateClutch(params: ClutchParams): ClutchResult {
       resultLatex: `F_{\\max} = ${formatLatexNum(forceCapN, 1)}\\text{ N}`,
     },
     torqueCap: {
-      title: 'Capacidade de torque da embreagem (T_cap)',
+      title: 'Capacidade de torque da embreagem (T_{cap})',
       equationLatex: 'T_{\\text{cap}} = N \\cdot \\mu \\cdot F_{\\max} \\cdot r_m',
       substitutionLatex: `T_{\\text{cap}} = ${facesN} \\cdot ${formatLatexNum(mu, 2)} \\cdot ${formatLatexNum(forceCapN, 1)} \\cdot ${formatLatexNum(rmM, 4)}`,
       resultLatex: `T_{\\text{cap}} = ${formatLatexNum(torqueCapNm, 2)}\\text{ N}\\cdot\\text{m}`,
     },
     forceReq: {
-      title: 'Força axial requerida (F_req)',
+      title: 'Força axial requerida (F_{req})',
       equationLatex: 'F_{\\text{req}} = \\frac{T_{\\text{req}}}{N \\cdot \\mu \\cdot r_m}',
       substitutionLatex: `F_{\\text{req}} = \\frac{${formatLatexNum(torqueReqNm, 2)}}{${facesN} \\cdot ${formatLatexNum(mu, 2)} \\cdot ${formatLatexNum(rmM, 4)}}`,
       resultLatex: `F_{\\text{req}} = ${formatLatexNum(forceReqN, 1)}\\text{ N}`,

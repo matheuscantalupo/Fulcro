@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { AnimationControlState } from '../types';
 import type { PowerScrewParams, PowerScrewResult } from './calc';
 import { formatNumber } from '../../utils/format';
+import { SvgMathText } from '../../components/MathText';
 
 interface PowerScrewsAnimProps {
   params: PowerScrewParams;
@@ -186,11 +187,13 @@ export function PowerScrewsAnim({
           fill={result.selfLocking ? '#26a269' : '#b58300'}
           className="text-[11px] font-bold"
         >
-          {result.selfLocking ? 'Autotravante (TL > 0)' : 'Retrocedente (não trava)'}
+          <SvgMathText
+            text={result.selfLocking ? 'Autotravante (T_{L} > 0)' : 'Retrocedente (não trava)'}
+          />
         </text>
 
         <text x="14" y="78" className="fill-[var(--adw-text-muted)] text-[10px]">
-          Torque levantar (TR)
+          <SvgMathText text="Torque levantar (T_{R})" />
         </text>
         <text x="14" y="95" className="fill-[#3584e4] text-[13px] font-bold tabular-nums">
           {result.valid ? `${formatNumber(result.trNm, { maxDecimals: 2 })} N·m` : '—'}
@@ -210,9 +213,13 @@ export function PowerScrewsAnim({
         textAnchor="middle"
         className="fill-[var(--adw-text)] text-[11px] font-medium tabular-nums"
       >
-        {result.valid
-          ? `dm = ${formatNumber(result.dmMm, { maxDecimals: 1 })} mm · Avanço l = ${formatNumber(result.leadMm, { maxDecimals: 1 })} mm · λ = ${formatNumber(result.helixAngleDeg, { maxDecimals: 2 })}°`
-          : 'Parâmetros inválidos'}
+        <SvgMathText
+          text={
+            result.valid
+              ? `d_{m} = ${formatNumber(result.dmMm, { maxDecimals: 1 })} mm · Avanço l = ${formatNumber(result.leadMm, { maxDecimals: 1 })} mm · λ = ${formatNumber(result.helixAngleDeg, { maxDecimals: 2 })}°`
+              : 'Parâmetros inválidos'
+          }
+        />
       </text>
     </svg>
   );

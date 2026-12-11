@@ -95,7 +95,7 @@ export function calculateChain(params: ChainParams): ChainResult {
       severity: 'error',
       title: 'Parâmetros inválidos para corrente de rolos',
       description:
-        'Exige-se z₁ e z₂ ≥ 6, distância entre centros C > 0, potência P > 0, rotação n₁ > 0 e Ks > 0.',
+        'Exige-se z_{1} e z_{2} ≥ 6, distância entre centros C > 0, potência P > 0, rotação n_{1} > 0 e K_{s} > 0.',
     });
     return {
       valid: false,
@@ -160,7 +160,7 @@ export function calculateChain(params: ChainParams): ChainResult {
     warnings.push({
       id: 'chain-z1-low',
       severity: 'warning',
-      title: `Pinhão com poucos dentes (z₁ = ${z1} < 17)`,
+      title: `Pinhão com poucos dentes (z_{1} = ${z1} < 17)`,
       description:
         'Rodas motoras com menos de 17 dentes aumentam o efeito poligonal e a vibração na corrente.',
     });
@@ -169,9 +169,9 @@ export function calculateChain(params: ChainParams): ChainResult {
     warnings.push({
       id: 'chain-z2-high',
       severity: 'warning',
-      title: `Coroa com muitos dentes (z₂ = ${z2} > 120)`,
+      title: `Coroa com muitos dentes (z_{2} = ${z2} > 120)`,
       description:
-        'Com z₂ > 120, pequenos alongamentos da corrente por desgaste provocam subida excessiva nos dentes.',
+        'Com z_{2} > 120, pequenos alongamentos da corrente por desgaste provocam subida excessiva nos dentes.',
     });
   }
   if (vMs > 7) {
@@ -187,15 +187,15 @@ export function calculateChain(params: ChainParams): ChainResult {
     warnings.push({
       id: 'chain-power-fail',
       severity: 'warning',
-      title: 'Capacidade da corrente inferior à potência de projeto (H < Pd)',
+      title: 'Capacidade da corrente inferior à potência de projeto (H < P_{d})',
       description:
-        'Aumente o número de carreiras, escolha um passo ANSI maior ou aumente z₁.',
+        'Aumente o número de carreiras, escolha um passo ANSI maior ou aumente z_{1}.',
     });
   }
 
   const steps: Record<string, StepByStepInfo> = {
     diameters: {
-      title: 'Diâmetros primitivos (D₁ e D₂)',
+      title: 'Diâmetros primitivos (D_{1} e D_{2})',
       equationLatex: 'D = \\frac{p}{\\operatorname{sen}(180^\\circ / z)}',
       substitutionLatex: `D_1 = \\frac{${formatLatexNum(p, 3)}}{\\operatorname{sen}(180^\\circ / ${z1})}, \\quad D_2 = \\frac{${formatLatexNum(p, 3)}}{\\operatorname{sen}(180^\\circ / ${z2})}`,
       resultLatex: `D_1 = ${formatLatexNum(d1Mm, 2)}\\text{ mm}, \\quad D_2 = ${formatLatexNum(d2Mm, 2)}\\text{ mm}`,
@@ -208,7 +208,7 @@ export function calculateChain(params: ChainParams): ChainResult {
       resultLatex: `L_{\\text{adotado}} = ${lAdoptedPitches}\\text{ passos (par superior)}`,
     },
     cAdj: {
-      title: 'Distância entre centros ajustada (C_ajustado)',
+      title: 'Distância entre centros ajustada (C_{ajustado})',
       equationLatex:
         'C_{\\text{aj}} = \\frac{p}{4} \\left[ A + \\sqrt{A^2 - 8\\left(\\frac{z_2 - z_1}{2\\pi}\\right)^2} \\right], \\quad A = L - \\frac{z_1 + z_2}{2}',
       substitutionLatex: `A = ${lAdoptedPitches} - \\frac{${z1} + ${z2}}{2} = ${formatLatexNum(A, 2)}`,

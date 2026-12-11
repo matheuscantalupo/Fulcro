@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { AnimationControlState } from '../types';
 import { BOLT_SIZES, type BoltedJointParams, type BoltedJointResult } from './calc';
 import { formatNumber } from '../../utils/format';
+import { SvgMathText } from '../../components/MathText';
 
 interface BoltedJointsAnimProps {
   params: BoltedJointParams;
@@ -168,7 +169,7 @@ export function BoltedJointsAnim({
         </text>
 
         <text x="14" y="82" className="fill-[var(--adw-text-muted)] text-[10px]">
-          Carga no parafuso (Fb)
+          <SvgMathText text="Carga no parafuso (F_{b})" />
         </text>
         <text x="14" y="99" className="fill-[var(--adw-text)] text-[12px] font-bold tabular-nums">
           {result.valid
@@ -185,7 +186,13 @@ export function BoltedJointsAnim({
           fill={result.separated ? '#e01b24' : '#26a269'}
           className="text-[11px] font-bold"
         >
-          {result.separated ? 'Junta separada (Fm ≥ 0)' : `Comprimida (n0 = ${formatNumber(result.n0Separation, { maxDecimals: 2 })})`}
+          <SvgMathText
+            text={
+              result.separated
+                ? 'Junta separada (F_{m} ≥ 0)'
+                : `Comprimida (n_{0} = ${formatNumber(result.n0Separation, { maxDecimals: 2 })})`
+            }
+          />
         </text>
       </g>
 
@@ -195,9 +202,13 @@ export function BoltedJointsAnim({
         textAnchor="middle"
         className="fill-[var(--adw-text)] text-[11px] font-medium tabular-nums"
       >
-        {result.valid
-          ? `Fi = ${formatNumber(result.fiKn, { maxDecimals: 2 })} kN · Torque ≈ ${formatNumber(result.torqueNm, { maxDecimals: 1 })} N·m · np = ${formatNumber(result.npYield, { maxDecimals: 2 })}`
-          : 'Parâmetros inválidos'}
+        <SvgMathText
+          text={
+            result.valid
+              ? `F_{i} = ${formatNumber(result.fiKn, { maxDecimals: 2 })} kN · Torque ≈ ${formatNumber(result.torqueNm, { maxDecimals: 1 })} N·m · n_{p} = ${formatNumber(result.npYield, { maxDecimals: 2 })}`
+              : 'Parâmetros inválidos'
+          }
+        />
       </text>
     </svg>
   );

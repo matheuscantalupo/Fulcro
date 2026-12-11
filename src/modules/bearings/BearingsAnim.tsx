@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import type { AnimationControlState } from '../types';
 import type { BearingsParams, BearingsResult } from './calc';
 import { formatNumber } from '../../utils/format';
+import { SvgMathText } from '../../components/MathText';
 
 interface BearingsAnimProps {
   params: BearingsParams;
@@ -180,7 +181,7 @@ export function BearingsAnim({ params, result, animState }: BearingsAnimProps) {
       />
       <polygon points="145,38 141,30 149,30" fill="#e01b24" />
       <text x="154" y="26" className="fill-[#e01b24] text-[10px] font-bold">
-        Fr = {formatNumber(params.frKn, { maxDecimals: 2 })} kN
+        <SvgMathText text={`F_{r} = ${formatNumber(params.frKn, { maxDecimals: 2 })} kN`} />
       </text>
 
       {/* Vetor Fa (axial) */}
@@ -196,7 +197,7 @@ export function BearingsAnim({ params, result, animState }: BearingsAnimProps) {
           />
           <polygon points="62,120 54,116 54,124" fill="#e5a50a" />
           <text x="16" y="110" className="fill-[#b58300] dark:fill-[#f8e45c] text-[10px] font-bold">
-            Fa {formatNumber(params.faKn, { maxDecimals: 1 })} kN
+            <SvgMathText text={`F_{a} ${formatNumber(params.faKn, { maxDecimals: 1 })} kN`} />
           </text>
         </g>
       )}
@@ -246,8 +247,9 @@ export function BearingsAnim({ params, result, animState }: BearingsAnimProps) {
         />
 
         <text x="14" y="106" className="fill-[var(--adw-text-muted)] text-[10px] tabular-nums">
-          C_cat = {formatNumber(params.cCatalogKn, { maxDecimals: 1 })} kN · C_req ={' '}
-          {result.valid ? formatNumber(result.cReqKn, { maxDecimals: 1 }) : '—'} kN
+          <SvgMathText
+            text={`C_{cat} = ${formatNumber(params.cCatalogKn, { maxDecimals: 1 })} kN · C_{req} = ${result.valid ? formatNumber(result.cReqKn, { maxDecimals: 1 }) : '—'} kN`}
+          />
         </text>
       </g>
 
@@ -257,9 +259,13 @@ export function BearingsAnim({ params, result, animState }: BearingsAnimProps) {
         textAnchor="middle"
         className="fill-[var(--adw-text)] text-[11px] font-medium tabular-nums"
       >
-        {result.valid
-          ? `P = ${formatNumber(result.pEquivKn, { maxDecimals: 2 })} kN · L10h = ${formatNumber(result.l10Hours, { maxDecimals: 0 })} h · a1 = ${formatNumber(result.a1Reliability, { maxDecimals: 3 })}`
-          : 'Parâmetros inválidos'}
+        <SvgMathText
+          text={
+            result.valid
+              ? `P = ${formatNumber(result.pEquivKn, { maxDecimals: 2 })} kN · L_{10h} = ${formatNumber(result.l10Hours, { maxDecimals: 0 })} h · a_{1} = ${formatNumber(result.a1Reliability, { maxDecimals: 3 })}`
+              : 'Parâmetros inválidos'
+          }
+        />
       </text>
     </svg>
   );

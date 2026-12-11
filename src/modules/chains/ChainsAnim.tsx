@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { AnimationControlState } from '../types';
 import type { ChainParams, ChainResult } from './calc';
 import { formatNumber } from '../../utils/format';
+import { SvgMathText } from '../../components/MathText';
 
 interface ChainsAnimProps {
   params: ChainParams;
@@ -365,9 +366,13 @@ export function ChainsAnim({ params, result, animState }: ChainsAnimProps) {
         textAnchor="middle"
         className="fill-[var(--adw-text)] text-[11px] font-medium tabular-nums"
       >
-        {result.valid
-          ? `L = ${result.lAdoptedPitches} passos · C_aj = ${formatNumber(result.cAdjustedMm, { maxDecimals: 1 })} mm · ${params.strands} carreira(s)`
-          : 'Parâmetros inválidos'}
+        <SvgMathText
+          text={
+            result.valid
+              ? `L = ${result.lAdoptedPitches} passos · C_{aj} = ${formatNumber(result.cAdjustedMm, { maxDecimals: 1 })} mm · ${params.strands} carreira(s)`
+              : 'Parâmetros inválidos'
+          }
+        />
       </text>
     </svg>
   );

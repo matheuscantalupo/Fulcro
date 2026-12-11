@@ -3,6 +3,11 @@
 Todas as mudanças notáveis neste projeto serão documentadas neste arquivo.
 O formato segue o padrão [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o versionamento segue [SemVer](https://semver.org/lang/pt-BR/).
 
+## [0.3.0] - 2026-12-11
+
+### Melhorado
+- **Notação tipográfica de fórmulas em toda a interface:** todos os símbolos com subscritos e sobrescritos (como $F_{\text{máx}}$, $p_{\text{real}}$, $D_i$, $D_o$, $L_{10h}$, $W_t$, $W_r$, $k_b$, $k_m$, $n_p$, $n_0$, entre outros) agora são renderizados com subscritos e sobrescritos reais de livro didático em rótulos, cartões de resultados, alertas, títulos do passo a passo, barra lateral e diagramas SVG animados nos 13 módulos.
+
 ## [0.2.0] - 2026-12-11
 
 ### Adicionado

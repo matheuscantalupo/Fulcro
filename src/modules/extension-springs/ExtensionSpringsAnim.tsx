@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { AnimationControlState } from '../types';
 import type { ExtensionSpringParams, ExtensionSpringResult } from './calc';
 import { formatNumber } from '../../utils/format';
+import { SvgMathText } from '../../components/MathText';
 
 interface ExtensionSpringsAnimProps {
   params: ExtensionSpringParams;
@@ -144,21 +145,21 @@ export function ExtensionSpringsAnim({
           stroke="var(--adw-border)"
         />
         <text x="14" y="24" className="fill-[var(--adw-text-muted)] text-[10px]">
-          Pré-tensão inicial (Fi)
+          <SvgMathText text="Pré-tensão inicial (F_{i})" />
         </text>
         <text x="14" y="42" className="fill-[#3584e4] text-[13px] font-bold tabular-nums">
           {result.valid ? `${formatNumber(result.fiN, { maxDecimals: 1 })} N` : '—'}
         </text>
 
         <text x="14" y="66" className="fill-[var(--adw-text-muted)] text-[10px]">
-          Segurança no corpo (n_corpo)
+          <SvgMathText text="Segurança no corpo (n_{corpo})" />
         </text>
         <text x="14" y="83" className="fill-[var(--adw-text)] text-[12px] font-bold tabular-nums">
           {result.valid ? formatNumber(result.nBody, { maxDecimals: 2 }) : '—'}
         </text>
 
         <text x="14" y="106" className="fill-[var(--adw-text-muted)] text-[10px]">
-          Gancho flexão (nA) / torção (nB)
+          <SvgMathText text="Gancho flexão (n_{A}) / torção (n_{B})" />
         </text>
         <text
           x="14"
@@ -182,9 +183,13 @@ export function ExtensionSpringsAnim({
         textAnchor="middle"
         className="fill-[var(--adw-text)] text-[11px] font-medium tabular-nums"
       >
-        {result.valid
-          ? `k = ${formatNumber(result.kNmm, { maxDecimals: 2 })} N/mm · L0 = ${formatNumber(result.freeLengthMm, { maxDecimals: 1 })} mm · y_máx = ${formatNumber(result.yMaxMm, { maxDecimals: 1 })} mm`
-          : 'Parâmetros inválidos'}
+        <SvgMathText
+          text={
+            result.valid
+              ? `k = ${formatNumber(result.kNmm, { maxDecimals: 2 })} N/mm · L_{0} = ${formatNumber(result.freeLengthMm, { maxDecimals: 1 })} mm · y_{máx} = ${formatNumber(result.yMaxMm, { maxDecimals: 1 })} mm`
+              : 'Parâmetros inválidos'
+          }
+        />
       </text>
     </svg>
   );

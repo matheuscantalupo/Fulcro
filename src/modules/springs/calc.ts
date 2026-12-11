@@ -212,7 +212,7 @@ export function calculateSpring(params: SpringParams): SpringResult {
       severity: 'error',
       title: 'Parâmetros inválidos para a mola',
       description:
-        'Exige-se F_máx > F_mín ≥ 0, percurso y > 0, diâmetro d > 0 e índice C > 1.',
+        'Exige-se F_{máx} > F_{mín} ≥ 0, percurso y > 0, diâmetro d > 0 e índice C > 1.',
     });
     return {
       valid: false,
@@ -280,9 +280,9 @@ export function calculateSpring(params: SpringParams): SpringResult {
     warnings.push({
       id: 'spring-na-range',
       severity: 'warning',
-      title: `Espiras ativas Na = ${formatNumber(naAdopted, { maxDecimals: 2 })} fora da faixa recomendada (3–15)`,
+      title: `Espiras ativas N_{a} = ${formatNumber(naAdopted, { maxDecimals: 2 })} fora da faixa recomendada (3–15)`,
       description:
-        'Budynas recomenda 3 ≤ Na ≤ 15 para manter linearidade e estabilidade.',
+        'Budynas recomenda 3 ≤ N_{a} ≤ 15 para manter linearidade e estabilidade.',
     });
   }
   if (nSolid < 1.2) {
@@ -291,7 +291,7 @@ export function calculateSpring(params: SpringParams): SpringResult {
       severity: 'warning',
       title: `Coeficiente de segurança no fechamento n = ${formatNumber(nSolid, { maxDecimals: 3 })} < 1,2`,
       description:
-        'Recomenda-se n ≥ 1,2 na condição sólida (Budynas). Aumente d, reduza F_máx ou altere o material.',
+        'Recomenda-se n ≥ 1,2 na condição sólida (Budynas). Aumente d, reduza F_{máx} ou altere o material.',
     });
   }
   if (!bucklingSafe) {
@@ -299,7 +299,7 @@ export function calculateSpring(params: SpringParams): SpringResult {
       id: 'spring-buckling',
       severity: 'warning',
       title: 'Risco de flambagem lateral',
-      description: `L₀ (${formatNumber(l0Mm, { maxDecimals: 2 })} mm) ≥ limite (${formatNumber(bucklingLimitMm, { maxDecimals: 2 })} mm). Considere guia interno/externo ou altere D/C.`,
+      description: `L_{0} (${formatNumber(l0Mm, { maxDecimals: 2 })} mm) ≥ limite (${formatNumber(bucklingLimitMm, { maxDecimals: 2 })} mm). Considere guia interno/externo ou altere D/C.`,
     });
   }
 
@@ -317,15 +317,15 @@ export function calculateSpring(params: SpringParams): SpringResult {
       resultLatex: `k = ${formatLatexNum(kNmm, 2)}\\text{ N/mm}`,
     },
     fs: {
-      title: 'Força no fechamento sólido (Fs)',
+      title: 'Força no fechamento sólido (F_{s})',
       equationLatex: 'F_s = F_{\\max} + 0{,}15\\,(F_{\\max} - F_{\\min})',
       substitutionLatex: `F_s = ${formatLatexNum(fMaxN)} + 0{,}15\\,(${formatLatexNum(fMaxN)} - ${formatLatexNum(fMinN)})`,
       resultLatex: `F_s = ${formatLatexNum(fsN, 3)}\\text{ N}`,
     },
     factor: {
       title: setRemoval
-        ? 'Fator de correção de cisalhamento (Ks)'
-        : 'Fator de Wahl (Kw)',
+        ? 'Fator de correção de cisalhamento (K_{s})'
+        : 'Fator de Wahl (K_{w})',
       equationLatex: setRemoval
         ? 'K_s = 1 + \\frac{0{,}5}{C}'
         : 'K_w = \\frac{4C - 1}{4C - 4} + \\frac{0{,}615}{C}',
@@ -335,20 +335,20 @@ export function calculateSpring(params: SpringParams): SpringResult {
       resultLatex: `${setRemoval ? 'K_s' : 'K_w'} = ${formatLatexNum(factorUsed, 5)}`,
     },
     tauSolid: {
-      title: 'Tensão cisalhante no fechamento (τs)',
+      title: 'Tensão cisalhante no fechamento (τ_{s})',
       equationLatex:
         '\\tau_s = K \\cdot \\frac{8 \\cdot F_s \\cdot D}{\\pi \\cdot d^3}',
       substitutionLatex: `\\tau_s = ${formatLatexNum(factorUsed, 5)} \\cdot \\frac{8 \\cdot ${formatLatexNum(fsN, 3)} \\cdot ${formatLatexNum(dMeanMm)}}{\\pi \\cdot ${formatLatexNum(dMm)}^3}`,
       resultLatex: `\\tau_s = ${formatLatexNum(tauSolidMpa, 3)}\\text{ MPa}`,
     },
     sut: {
-      title: 'Resistência última à tração (Sut)',
+      title: 'Resistência última à tração (S_{ut})',
       equationLatex: 'S_{ut} = \\frac{A}{d^m}',
       substitutionLatex: `S_{ut} = \\frac{${formatLatexNum(mat.A, 1)}}{${formatLatexNum(dMm)}^{${formatLatexNum(mat.mExp, 4)}}}`,
       resultLatex: `S_{ut} = ${formatLatexNum(sutMpa, 2)}\\text{ MPa}`,
     },
     ssy: {
-      title: 'Resistência ao escoamento por torção (Ssy)',
+      title: 'Resistência ao escoamento por torção (S_{sy})',
       equationLatex: `S_{sy} = ${formatLatexNum(ssyFraction, 2)} \\cdot S_{ut}`,
       substitutionLatex: `S_{sy} = ${formatLatexNum(ssyFraction, 2)} \\cdot ${formatLatexNum(sutMpa, 2)}`,
       resultLatex: `S_{sy} = ${formatLatexNum(ssyMpa, 2)}\\text{ MPa}`,
@@ -360,25 +360,25 @@ export function calculateSpring(params: SpringParams): SpringResult {
       resultLatex: `n = ${formatLatexNum(nSolid, 4)}`,
     },
     na: {
-      title: 'Número de espiras ativas (Na)',
+      title: 'Número de espiras ativas (N_{a})',
       equationLatex: 'N_a = \\frac{d^4 \\cdot G \\cdot 1000}{8 \\cdot D^3 \\cdot k}',
       substitutionLatex: `N_a = \\frac{${formatLatexNum(dMm)}^4 \\cdot ${formatLatexNum(mat.G_Gpa, 1)} \\cdot 1000}{8 \\cdot ${formatLatexNum(dMeanMm)}^3 \\cdot ${formatLatexNum(kNmm, 2)}} = ${formatLatexNum(naCalc, 3)}`,
       resultLatex: `N_{a,\\text{adotado}} = ${formatLatexNum(naAdopted, 2)}\\text{ espiras}`,
     },
     ls: {
-      title: 'Comprimento sólido (Ls)',
+      title: 'Comprimento sólido (L_{s})',
       equationLatex: 'L_s = d \\cdot (N_t + x)',
       substitutionLatex: `L_s = ${formatLatexNum(dMm)} \\cdot (${formatLatexNum(nt, 2)} + ${endSpec.solidExtraX})`,
       resultLatex: `L_s = ${formatLatexNum(lsMm, 2)}\\text{ mm}`,
     },
     l0: {
-      title: 'Comprimento livre (L₀)',
+      title: 'Comprimento livre (L_{0})',
       equationLatex: 'L_0 = L_s + y + y_{\\text{ini}} + 0{,}15\\,y',
       substitutionLatex: `L_0 = ${formatLatexNum(lsMm, 2)} + ${formatLatexNum(yMm)} + ${formatLatexNum(yIniMm, 2)} + ${formatLatexNum(yClashMm, 2)}`,
       resultLatex: `L_0 = ${formatLatexNum(l0Mm, 2)}\\text{ mm}`,
     },
     buckling: {
-      title: 'Limite de flambagem (L₀,máx)',
+      title: 'Limite de flambagem (L_{0,máx})',
       equationLatex: 'L_{0,\\max} = \\frac{2{,}63 \\cdot D}{\\alpha}',
       substitutionLatex: `L_{0,\\max} = \\frac{2{,}63 \\cdot ${formatLatexNum(dMeanMm)}}{${formatLatexNum(condSpec.alpha, 3)}}`,
       resultLatex: `L_{0,\\max} = ${formatLatexNum(bucklingLimitMm, 2)}\\text{ mm}`,
@@ -465,7 +465,7 @@ export function calculateDynamicSpring(
     warnings.push({
       id: 'spring-dyn-ssu-low',
       severity: 'error',
-      title: 'Resistência última em torção (Ssu) insuficiente para o critério de Zimmerli',
+      title: 'Resistência última em torção (S_{su}) insuficiente para o critério de Zimmerli',
       description: 'Reduza o diâmetro do fio ou selecione material de maior resistência.',
     });
     return {
@@ -531,26 +531,26 @@ export function calculateDynamicSpring(
     warnings.push({
       id: 'spring-dyn-nf-low',
       severity: nf < 1 ? 'error' : 'warning',
-      title: `Coeficiente de segurança à fadiga nf = ${formatNumber(nf, { maxDecimals: 3 })} < 1,5`,
+      title: `Coeficiente de segurança à fadiga n_{f} = ${formatNumber(nf, { maxDecimals: 3 })} < 1,5`,
       description:
-        'Para vida infinita recomenda-se nf ≥ 1,5. Considere jateamento (shot-peening), fio mais espesso ou maior índice C.',
+        'Para vida infinita recomenda-se n_{f} ≥ 1,5. Considere jateamento (shot-peening), fio mais espesso ou maior índice C.',
     });
   }
   if (ny < 1.2) {
     warnings.push({
       id: 'spring-dyn-ny-low',
       severity: ny < 1 ? 'error' : 'warning',
-      title: `Segurança ao escoamento sob carga máxima ny = ${formatNumber(ny, { maxDecimals: 3 })} < 1,2`,
-      description: 'A tensão máxima τ_máx aproxima-se de Ssy (linha de Langer).',
+      title: `Segurança ao escoamento sob carga máxima n_{y} = ${formatNumber(ny, { maxDecimals: 3 })} < 1,2`,
+      description: 'A tensão máxima τ_{máx} aproxima-se de S_{sy} (linha de Langer).',
     });
   }
   if (opFreqHz > 0 && !surgeSafe) {
     warnings.push({
       id: 'spring-dyn-surge',
       severity: 'warning',
-      title: `Risco de ressonância (surging): fn / f_op = ${formatNumber(surgeRatio, { maxDecimals: 1 })} < 15`,
+      title: `Risco de ressonância (surging): f_{n} / f_{op} = ${formatNumber(surgeRatio, { maxDecimals: 1 })} < 15`,
       description:
-        'Budynas recomenda fn ≥ 15·f_op (idealmente ≥ 20·f_op) para evitar vibração harmônica nas espiras.',
+        'Budynas recomenda f_{n} ≥ 15·f_{op} (idealmente ≥ 20·f_{op}) para evitar vibração harmônica nas espiras.',
     });
   }
 
@@ -563,39 +563,39 @@ export function calculateDynamicSpring(
 
   const steps: Record<string, StepByStepInfo> = {
     faFm: {
-      title: 'Força alternada (Fa) e força média (Fm)',
+      title: 'Força alternada (F_{a}) e força média (F_{m})',
       equationLatex:
         'F_a = \\frac{F_{\\max} - F_{\\min}}{2},\\quad F_m = \\frac{F_{\\max} + F_{\\min}}{2}',
       substitutionLatex: `F_a = \\frac{${formatLatexNum(fMaxN)} - ${formatLatexNum(fMinN)}}{2},\\quad F_m = \\frac{${formatLatexNum(fMaxN)} + ${formatLatexNum(fMinN)}}{2}`,
       resultLatex: `F_a = ${formatLatexNum(faN, 2)}\\text{ N},\\quad F_m = ${formatLatexNum(fmN, 2)}\\text{ N}`,
     },
     tauA: {
-      title: 'Tensão cisalhante alternada (τa)',
+      title: 'Tensão cisalhante alternada (τ_{a})',
       equationLatex: '\\tau_a = K_w \\cdot \\frac{8 \\cdot F_a \\cdot D}{\\pi \\cdot d^3}',
       substitutionLatex: `\\tau_a = ${formatLatexNum(base.kw, 5)} \\cdot \\frac{8 \\cdot ${formatLatexNum(faN, 2)} \\cdot ${formatLatexNum(base.dMeanMm)}}{\\pi \\cdot ${formatLatexNum(dMm)}^3}`,
       resultLatex: `\\tau_a = ${formatLatexNum(tauAMpa, 2)}\\text{ MPa}`,
     },
     tauM: {
-      title: 'Tensão cisalhante média (τm)',
+      title: 'Tensão cisalhante média (τ_{m})',
       equationLatex: '\\tau_m = K_w \\cdot \\frac{8 \\cdot F_m \\cdot D}{\\pi \\cdot d^3}',
       substitutionLatex: `\\tau_m = ${formatLatexNum(base.kw, 5)} \\cdot \\frac{8 \\cdot ${formatLatexNum(fmN, 2)} \\cdot ${formatLatexNum(base.dMeanMm)}}{\\pi \\cdot ${formatLatexNum(dMm)}^3}`,
       resultLatex: `\\tau_m = ${formatLatexNum(tauMMpa, 2)}\\text{ MPa}`,
     },
     ssu: {
-      title: 'Resistência última em torção (Ssu)',
+      title: 'Resistência última em torção (S_{su})',
       equationLatex: 'S_{su} = 0{,}67 \\cdot S_{ut}',
       substitutionLatex: `S_{su} = 0{,}67 \\cdot ${formatLatexNum(base.sutMpa, 2)}`,
       resultLatex: `S_{su} = ${formatLatexNum(ssuMpa, 2)}\\text{ MPa}`,
     },
     sse: {
-      title: 'Limite de resistência à fadiga em torção (Sse — Zimmerli)',
+      title: 'Limite de resistência à fadiga em torção (S_{se} — Zimmerli)',
       equationLatex:
         'S_{se} = \\frac{S_{sa}}{1 - \\left(\\frac{S_{sm}}{S_{su}}\\right)^2}',
       substitutionLatex: `S_{se} = \\frac{${formatLatexNum(ssaMpa, 0)}}{1 - \\left(\\frac{${formatLatexNum(ssmMpa, 0)}}{${formatLatexNum(ssuMpa, 2)}}\\right)^2}`,
       resultLatex: `S_{se} = ${formatLatexNum(sseMpa, 2)}\\text{ MPa}`,
       notes: shotPeened
-        ? 'Com jateamento (Zimmerli): Ssa = 398 MPa, Ssm = 534 MPa.'
-        : 'Sem jateamento (Zimmerli): Ssa = 241 MPa, Ssm = 379 MPa.',
+        ? 'Com jateamento (Zimmerli): S_{sa} = 398 MPa, S_{sm} = 534 MPa.'
+        : 'Sem jateamento (Zimmerli): S_{sa} = 241 MPa, S_{sm} = 379 MPa.',
     },
     nf: {
       title: `Coeficiente de segurança à fadiga (${criterionLabel})`,
@@ -612,13 +612,13 @@ export function calculateDynamicSpring(
       resultLatex: `n_f = ${formatLatexNum(nf, 3)}`,
     },
     ny: {
-      title: 'Coeficiente de segurança ao escoamento cíclico (ny)',
+      title: 'Coeficiente de segurança ao escoamento cíclico (n_{y})',
       equationLatex: 'n_y = \\frac{S_{sy}}{\\tau_a + \\tau_m}',
       substitutionLatex: `n_y = \\frac{${formatLatexNum(base.ssyMpa, 2)}}{${formatLatexNum(tauAMpa, 2)} + ${formatLatexNum(tauMMpa, 2)}}`,
       resultLatex: `n_y = ${formatLatexNum(ny, 3)}`,
     },
     fn: {
-      title: 'Frequência natural fundamental (fn — surging)',
+      title: 'Frequência natural fundamental (f_{n} — surging)',
       equationLatex:
         'f_n = \\frac{1}{2}\\sqrt{\\frac{k}{m_a}},\\quad m_a = \\rho\\,\\frac{\\pi d^2}{4}\\,\\pi D N_a',
       substitutionLatex: `f_n = \\frac{1}{2}\\sqrt{\\frac{${formatLatexNum(base.kNmm * 1000, 0)}}{${formatLatexNum(activeMassKg, 4)}}}`,

@@ -37,14 +37,14 @@ export function ClutchModule({
         rows: [
           {
             id: 'rm',
-            label: 'Raio médio equivalente (rm)',
+            label: 'Raio médio equivalente (r_{m})',
             value: formatNumber(result.rmMm, { maxDecimals: 2 }),
             unit: 'mm',
             step: result.steps.rm,
           },
           {
             id: 'ratio',
-            label: 'Razão geométrica (ri / ro)',
+            label: 'Razão geométrica (r_{i} / r_{o})',
             value: formatNumber(result.riOverRo, { maxDecimals: 3 }),
             status:
               result.riOverRo >= 0.45 && result.riOverRo <= 0.8
@@ -65,42 +65,42 @@ export function ClutchModule({
         rows: [
           {
             id: 'force-req',
-            label: 'Força axial requerida (F_req)',
+            label: 'Força axial requerida (F_{req})',
             value: formatNumber(result.forceReqN, { maxDecimals: 1 }),
             unit: 'N',
             step: result.steps.forceReq,
           },
           {
             id: 'force-cap',
-            label: 'Força axial máxima admissível (F_máx)',
+            label: 'Força axial máxima admissível (F_{máx})',
             value: formatNumber(result.forceCapN, { maxDecimals: 1 }),
             unit: 'N',
             step: result.steps.forceCap,
           },
           {
             id: 'p-real',
-            label: 'Pressão máxima atuante (p_real)',
+            label: 'Pressão máxima atuante (p_{real})',
             value: formatNumber(result.pRealKpa, { maxDecimals: 1 }),
             unit: 'kPa',
             status: result.pRealKpa <= params.pMaxKpa ? 'success' : 'error',
           },
           {
             id: 'torque-cap',
-            label: 'Capacidade de torque (T_cap)',
+            label: 'Capacidade de torque (T_{cap})',
             value: formatNumber(result.torqueCapNm, { maxDecimals: 1 }),
             unit: 'N·m',
             step: result.steps.torqueCap,
           },
           {
             id: 'power',
-            label: 'Potência transmitida em T_req (P)',
+            label: 'Potência transmitida em T_{req} (P)',
             value: formatNumber(result.powerKw, { maxDecimals: 2 }),
             unit: 'kW',
             step: result.steps.power,
           },
           {
             id: 'fs',
-            label: 'Fator de segurança de torque (T_cap / T_req)',
+            label: 'Fator de segurança de torque (T_{cap} / T_{req})',
             value: formatNumber(result.safetyFactor, { maxDecimals: 2 }),
             status: result.safetyFactor >= 1.25 ? 'success' : result.safetyFactor >= 1 ? 'warning' : 'error',
           },
@@ -126,7 +126,7 @@ export function ClutchModule({
               onChange={(theory) => onChange({ ...params, theory })}
             />
             <SpinRow
-              label="Torque requerido (T_req)"
+              label="Torque requerido (T_{req})"
               unit="N·m"
               value={params.torqueReqNm}
               step={10}
@@ -147,7 +147,7 @@ export function ClutchModule({
 
           <PreferencesGroup title="Geometria e revestimento">
             <SpinRow
-              label="Raio interno (ri)"
+              label="Raio interno (r_{i})"
               unit="mm"
               value={params.riMm}
               step={2.5}
@@ -156,7 +156,7 @@ export function ClutchModule({
               onChange={(riMm) => onChange({ ...params, riMm })}
             />
             <SpinRow
-              label="Raio externo (ro)"
+              label="Raio externo (r_{o})"
               unit="mm"
               value={params.roMm}
               step={2.5}
@@ -186,7 +186,7 @@ export function ClutchModule({
               onChange={(mu) => onChange({ ...params, mu })}
             />
             <SpinRow
-              label="Pressão máxima admissível (p_máx)"
+              label="Pressão máxima admissível (p_{máx})"
               unit="kPa"
               value={params.pMaxKpa}
               step={25}
@@ -202,7 +202,7 @@ export function ClutchModule({
 
           <AnimationCardShell
             title="Embreagem de Disco em Operação"
-            subtitle={`ri = ${formatNumber(params.riMm, { maxDecimals: 1 })} mm · ro = ${formatNumber(params.roMm, { maxDecimals: 1 })} mm · N = ${params.facesN}`}
+            subtitle={`r_{i} = ${formatNumber(params.riMm, { maxDecimals: 1 })} mm · r_{o} = ${formatNumber(params.roMm, { maxDecimals: 1 })} mm · N = ${params.facesN}`}
             animState={animState}
             onAnimStateChange={onAnimStateChange}
           >

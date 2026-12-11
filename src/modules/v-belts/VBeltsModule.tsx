@@ -38,7 +38,7 @@ export function VBeltsModule({
         rows: [
           {
             id: 'ratio-rpm2',
-            label: 'Relação de transmissão (i) e rotação n₂',
+            label: 'Relação de transmissão (i) e rotação n_{2}',
             value: `${formatNumber(result.ratio, { maxDecimals: 3 })} : 1 (${formatNumber(result.rpm2, { maxDecimals: 0 })} rpm)`,
           },
           {
@@ -51,12 +51,12 @@ export function VBeltsModule({
           },
           {
             id: 'theta',
-            label: 'Ângulo de abraçamento (θ₁ / θ₂)',
+            label: 'Ângulo de abraçamento (θ_{1} / θ_{2})',
             value: `${formatNumber(result.theta1Deg, { maxDecimals: 1 })}° / ${formatNumber(result.theta2Deg, { maxDecimals: 1 })}°`,
           },
           {
             id: 'lp',
-            label: 'Comprimento primitivo da correia (Lp)',
+            label: 'Comprimento primitivo da correia (L_{p})',
             value: formatNumber(result.beltLengthMm, { maxDecimals: 1 }),
             unit: 'mm',
             step: result.steps.length,
@@ -69,27 +69,27 @@ export function VBeltsModule({
         rows: [
           {
             id: 'pd',
-            label: 'Potência de projeto (Pd = Ks·P)',
+            label: 'Potência de projeto (P_{d} = K_{s}·P)',
             value: formatNumber(result.pdKw, { maxDecimals: 2 }),
             unit: 'kW',
           },
           {
             id: 'fc',
-            label: 'Tensão centrífuga por correia (Fc)',
+            label: 'Tensão centrífuga por correia (F_{c})',
             value: formatNumber(result.fcN, { maxDecimals: 1 }),
             unit: 'N',
             step: result.steps.fc,
           },
           {
             id: 'f1-f2',
-            label: 'Ramo tenso (F₁) / Ramo frouxo (F₂) por correia',
+            label: 'Ramo tenso (F_{1}) / Ramo frouxo (F_{2}) por correia',
             value: `${formatNumber(result.f1N, { maxDecimals: 1 })} / ${formatNumber(result.f2N, { maxDecimals: 1 })}`,
             unit: 'N',
             step: result.steps.tensions,
           },
           {
             id: 'fi',
-            label: 'Pré-tensão inicial estática por correia (Fi)',
+            label: 'Pré-tensão inicial estática por correia (F_{i})',
             value: formatNumber(result.fiN, { maxDecimals: 1 }),
             unit: 'N',
           },
@@ -130,7 +130,7 @@ export function VBeltsModule({
               onChange={(powerNomKw) => onChange({ ...params, powerNomKw })}
             />
             <SpinRow
-              label="Fator de serviço (Ks)"
+              label="Fator de serviço (K_{s})"
               value={params.serviceFactorKs}
               step={0.05}
               min={1}
@@ -141,7 +141,7 @@ export function VBeltsModule({
               }
             />
             <SpinRow
-              label="Rotação da polia motora (n₁)"
+              label="Rotação da polia motora (n_{1})"
               unit="rpm"
               value={params.rpm1}
               step={50}
@@ -150,7 +150,7 @@ export function VBeltsModule({
               onChange={(rpm1) => onChange({ ...params, rpm1 })}
             />
             <SpinRow
-              label="Número de correias em paralelo (Nb)"
+              label="Número de correias em paralelo (N_{b})"
               value={params.numBelts}
               step={1}
               min={1}
@@ -164,7 +164,7 @@ export function VBeltsModule({
 
           <PreferencesGroup title="Polias e atrito efetivo">
             <SpinRow
-              label="Diâmetro primitivo menor (d₁)"
+              label="Diâmetro primitivo menor (d_{1})"
               unit="mm"
               value={params.d1Mm}
               step={5}
@@ -173,7 +173,7 @@ export function VBeltsModule({
               onChange={(d1Mm) => onChange({ ...params, d1Mm })}
             />
             <SpinRow
-              label="Diâmetro primitivo maior (d₂)"
+              label="Diâmetro primitivo maior (d_{2})"
               unit="mm"
               value={params.d2Mm}
               step={10}
@@ -191,7 +191,7 @@ export function VBeltsModule({
               onChange={(centerDistMm) => onChange({ ...params, centerDistMm })}
             />
             <SpinRow
-              label="Atrito efetivo no canal (f_ef)"
+              label="Atrito efetivo no canal (f_{ef})"
               subtitle="f / sen(β/2) — padrão Shigley ≈ 0,5123"
               value={params.fEffective}
               step={0.02}

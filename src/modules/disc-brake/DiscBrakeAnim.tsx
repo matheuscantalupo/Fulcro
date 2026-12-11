@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { AnimationControlState } from '../types';
 import type { DiscBrakeResult } from './calc';
 import { formatNumber } from '../../utils/format';
+import { SvgMathText } from '../../components/MathText';
 
 interface DiscBrakeAnimProps {
   result: DiscBrakeResult;
@@ -143,7 +144,9 @@ export function DiscBrakeAnim({
           textAnchor="middle"
           className="fill-[var(--adw-text-muted)] text-[11px] font-medium"
         >
-          Vista frontal (Di/Do = {formatNumber(visual.diRatio, { maxDecimals: 3 })})
+          <SvgMathText
+            text={`Vista frontal (D_{i}/D_{o} = ${formatNumber(visual.diRatio, { maxDecimals: 3 })})`}
+          />
         </text>
         <text
           x={sideX}
@@ -242,9 +245,13 @@ export function DiscBrakeAnim({
           textAnchor="middle"
           className="fill-[var(--adw-text)] text-[11px] font-medium tabular-nums"
         >
-          {result.valid
-            ? `Di = ${result.diAdoptedMm} mm · Do = ${result.doAdoptedMm} mm`
-            : 'Parâmetros inválidos'}
+          <SvgMathText
+            text={
+              result.valid
+                ? `D_{i} = ${result.diAdoptedMm} mm · D_{o} = ${result.doAdoptedMm} mm`
+                : 'Parâmetros inválidos'
+            }
+          />
         </text>
 
         <line
