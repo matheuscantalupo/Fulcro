@@ -50,7 +50,7 @@ export function MathText({ text }: { text: string }) {
   }
 
   return (
-    <>
+    <span>
       {tokens.map((token, idx) => {
         if (token.kind === 'sub') {
           return (
@@ -74,7 +74,7 @@ export function MathText({ text }: { text: string }) {
         }
         return <React.Fragment key={idx}>{token.value}</React.Fragment>;
       })}
-    </>
+    </span>
   );
 }
 

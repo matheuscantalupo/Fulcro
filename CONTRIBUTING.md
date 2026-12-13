@@ -20,3 +20,7 @@ Obrigado pelo interesse em melhorar o **Fulcro**!
    - Registre o módulo em `src/modules/registry.ts`.
    - Mantenha o código 100% cliente e compatível com uso offline.
 4. Garanta que `npm run lint`, `npm test` e `npm run build` passem antes de abrir o Pull Request.
+5. **Ao atualizar o aplicativo ou preparar uma nova versão:**
+   - Atualize a descrição no `README.md`, as notas no `CHANGELOG.md` e os metadados em `packaging/fulcro.metainfo.xml`, mantendo a versão sincronizada em `src/config/app.ts`, `package.json`, `package-lock.json`, `src-tauri/tauri.conf.json` e `src-tauri/Cargo.toml`.
+   - Atualize as capturas de tela em `docs/screenshots/` (`freio-a-disco-claro.png`, `molas-fadiga-escuro.png`, `engrenagens-retas.png` e `passo-a-passo-katex.png`) para refletir fielmente a interface atual.
+
